@@ -34,7 +34,7 @@ Tải **Eruda-Full-Web** từ Actions hoặc chạy `npm run build`. Chép `dist
 
 ## Kiểm thử và đóng gói
 
-Cần Node.js 24, Chrome hoặc Chromium, JDK 17 trở lên, Android SDK Platform 35, Build Tools 35.0.0, OpenSSL, zip và unzip. Đặt `ANDROID_HOME` trỏ đến Android SDK. Nếu dùng Chromium, đặt `CHROME_BIN` trỏ đến tệp thực thi.
+Cần Node.js 24, Chrome hoặc Chromium, JDK 17 trở lên, Android SDK Platform 36, Build Tools 36.0.0, OpenSSL, zip và unzip. Đặt `ANDROID_HOME` trỏ đến Android SDK. Nếu dùng Chromium, đặt `CHROME_BIN` trỏ đến tệp thực thi.
 
 ```sh
 npm ci --ignore-scripts

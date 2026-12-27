@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -19,6 +20,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.IOException;
 import java.util.Collections;
@@ -100,7 +102,11 @@ public final class MainActivity extends Activity {
             }
             return false;
         });
-        if (state == null || web.restoreState(state) == null) navigate(HOME);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+        if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
     }
 
     private WebResourceResponse asset(String name, String type) throws IOException {
@@ -178,7 +184,12 @@ public final class MainActivity extends Activity {
                 && results[0] == PackageManager.PERMISSION_GRANTED);
     }
 
+    // Android 8–12 still use the legacy Activity callback.
     @Override public void onBackPressed() {
+        handleBack();
+    }
+
+    private void handleBack() {
         web.evaluateJavascript("!!(window.eruda && eruda._isInit && eruda.get()._isShow)", visible -> {
             if ("true".equals(visible)) web.evaluateJavascript("eruda.hide()", null);
             else if (web.canGoBack()) web.goBack();
