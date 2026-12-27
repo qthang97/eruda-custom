@@ -1,11 +1,6 @@
-import logger from '../lib/logger'
-import emitter from '../lib/emitter'
 import Url from 'licia/Url'
 import now from 'licia/now'
-import startWith from 'licia/startWith'
 import $ from 'licia/$'
-import upperFirst from 'licia/upperFirst'
-import loadJs from 'licia/loadJs'
 import trim from 'licia/trim'
 import LunaModal from 'luna-modal'
 import { isErudaEl } from '../lib/util'
@@ -93,69 +88,6 @@ export default [
     },
     desc: 'Scale down the whole page to fit screen',
   },
-  {
-    name: 'Load Vue Plugin',
-    fn() {
-      loadPlugin('vue')
-    },
-    desc: 'Vue devtools',
-  },
-  {
-    name: 'Load Monitor Plugin',
-    fn() {
-      loadPlugin('monitor')
-    },
-    desc: 'Display page fps, memory and dom nodes',
-  },
-  {
-    name: 'Load Features Plugin',
-    fn() {
-      loadPlugin('features')
-    },
-    desc: 'Browser feature detections',
-  },
-  {
-    name: 'Load Timing Plugin',
-    fn() {
-      loadPlugin('timing')
-    },
-    desc: 'Show performance and resource timing',
-  },
-  {
-    name: 'Load Code Plugin',
-    fn() {
-      loadPlugin('code')
-    },
-    desc: 'Edit and run JavaScript',
-  },
-  {
-    name: 'Load Benchmark Plugin',
-    fn() {
-      loadPlugin('benchmark')
-    },
-    desc: 'Run JavaScript benchmarks',
-  },
-  {
-    name: 'Load Geolocation Plugin',
-    fn() {
-      loadPlugin('geolocation')
-    },
-    desc: 'Test geolocation',
-  },
-  {
-    name: 'Load Orientation Plugin',
-    fn() {
-      loadPlugin('orientation')
-    },
-    desc: 'Test orientation api',
-  },
-  {
-    name: 'Load Touches Plugin',
-    fn() {
-      loadPlugin('touches')
-    },
-    desc: 'Visualize screen touches',
-  },
 ]
 
 evalCss(require('./searchText.scss'), document.head)
@@ -202,35 +134,4 @@ function traverse(root, processor) {
   }
 
   return processor(root)
-}
-
-function loadPlugin(name) {
-  const globalName = 'eruda' + upperFirst(name)
-  if (window[globalName]) return
-
-  let protocol = location.protocol
-  if (!startWith(protocol, 'http')) protocol = 'http:'
-
-  loadJs(
-    `${protocol}//cdn.jsdelivr.net/npm/eruda-${name}@${pluginVersion[name]}`,
-    (isLoaded) => {
-      if (!isLoaded || !window[globalName])
-        return logger.error('Fail to load plugin ' + name)
-
-      emitter.emit(emitter.ADD, window[globalName])
-      emitter.emit(emitter.SHOW, name)
-    }
-  )
-}
-
-const pluginVersion = {
-  monitor: '1.1.1',
-  features: '2.1.0',
-  timing: '2.0.1',
-  code: '2.2.0',
-  benchmark: '2.0.1',
-  geolocation: '2.1.0',
-  orientation: '2.1.1',
-  touches: '2.1.0',
-  vue: '1.1.1',
 }

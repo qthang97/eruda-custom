@@ -1,3 +1,56 @@
+# Eruda Full cho Android và web
+
+Bản tùy chỉnh dựa trên [Eruda 3.4.3](https://github.com/liriliri/eruda/tree/0c55928fec802fb2102934c4b5928686178b467b), giấy phép MIT. Bản Full có 17 tab. Các lệnh cài từ npm và CDN trong tài liệu gốc ở cuối trang sẽ tải phiên bản tiêu chuẩn.
+
+## Cài APK
+
+Trong [GitHub Actions](https://github.com/qthang97/eruda-custom/actions/workflows/main.yml), chọn lần chạy thành công rồi tải **Eruda-Full-Android**. Giải nén tệp ZIP và mở tệp APK trên Android 8.0 trở lên với Android System WebView đã cập nhật. Tệp đi kèm có đuôi `.sha256` dùng để đối chiếu khi tải xuống.
+
+1. Chọn **Mở Console** trên trang thử nghiệm để dùng ngay, kể cả khi ngoại tuyến.
+2. Để gỡ lỗi trang web của bạn, nhập địa chỉ HTTPS vào thanh trên, nhấn mũi tên rồi chạm **`>_`**. Nút hình ngôi nhà đưa bạn về trang thử nghiệm.
+3. Vuốt ngang thanh tab trong Eruda để đổi công cụ. Dùng nút quay lại để đóng bảng.
+
+Ứng dụng chỉ hoạt động trong WebView của chính nó. Trang có chính sách bảo mật nội dung nghiêm ngặt có thể chặn việc nạp Eruda. Chỉ gỡ lỗi trên các trang bạn có quyền kiểm tra. Console có thể thực thi JavaScript trong trang đang mở.
+
+Bản APK dùng chữ ký thử nghiệm. Các bản build trên cùng máy dùng lại khóa trong `android/.signing/`. Mỗi lần chạy trên máy GitHub mới sẽ tạo khóa khác. Android không thể cài đè hai APK cùng tên gói nhưng khác chữ ký. Gỡ ứng dụng sẽ xóa dữ liệu cục bộ của ứng dụng.
+
+## Dùng trên web
+
+Tải **Eruda-Full-Web** từ Actions hoặc chạy `npm run build`. Chép `dist/eruda.full.js` và các tệp giấy phép vào dự án thử nghiệm. Nạp tệp sau khi trang đã có phần tử `body`.
+
+```html
+<script src="./eruda.full.js"></script>
+<script>
+  eruda.init()
+  eruda.show()
+</script>
+```
+
+- `src/eruda.js` tạo Settings và 7 công cụ mặc định gồm Console, Elements, Network, Resources, Sources, Info và Snippets.
+- `src/full.js` đăng ký thêm Monitor, Features, Timing, Code, Benchmark, Geolocation, Orientation, Touches và Vue. Mã plugin nằm trong gói. Mỗi plugin khởi tạo khi bạn mở tab lần đầu. Sau đó có thể gọi API của nó qua `eruda.get(tên)`.
+- Để giới hạn công cụ, dùng `eruda.init({tool: ['console', 'network', 'timing']})`. Settings vẫn có mặt. Dùng `eruda.show('timing')` để chọn tab, `eruda.hide()` để ẩn hoặc `eruda.destroy()` để tháo bảng khỏi trang.
+- `dist/eruda.js` giữ bản gọn với 8 tab và tải plugin theo yêu cầu từ Snippets. Bản Full dành cho trình duyệt hiện đại.
+- Geolocation cần quyền người dùng và mạng để nạp Leaflet cùng bản đồ OpenStreetMap. Orientation và Touches phụ thuộc vào thiết bị. Vue dùng để kiểm tra trang có ứng dụng Vue.
+
+## Kiểm thử và đóng gói
+
+Cần Node.js 24, Chrome hoặc Chromium, JDK 17 trở lên, Android SDK Platform 35, Build Tools 35.0.0, OpenSSL, zip và unzip. Đặt `ANDROID_HOME` trỏ đến Android SDK. Nếu dùng Chromium, đặt `CHROME_BIN` trỏ đến tệp thực thi.
+
+```sh
+npm ci --ignore-scripts
+npm audit --audit-level=high
+npm run ci
+npm run apk
+```
+
+`npm run ci` chạy ESLint, kiểm tra khai báo TypeScript, thử bộ công cụ gốc với Karma, build bằng webpack, kiểm tra ES5 cho bản gọn và polyfill rồi thử bản Full trong Chrome Headless. `android/build.sh` biên dịch ứng dụng, đóng gói mã Full, ký, xác minh chữ ký và so sánh JavaScript trong APK với bản build. Kết quả nằm trong `android/out/`.
+
+Workflow chạy khi push hoặc mở pull request vào `main` và có thể chạy thủ công. Không cần khóa phát hành để tạo bản thử nghiệm. Không đưa thư mục `android/.signing/` lên GitHub.
+
+---
+
+## Tài liệu dự án gốc
+
 <div align="center">
   <a href="https://eruda.liriliri.io/" target="_blank">
     <img src="https://eruda.liriliri.io/icon.png" width="400">

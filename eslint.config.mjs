@@ -18,6 +18,7 @@ export default [
         ...globals.builtin,
         ...globals.browser,
         ...globals.commonjs,
+        PLUGIN_VERSIONS: true,
         VERSION: true,
         ENV: true,
       },

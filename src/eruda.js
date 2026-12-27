@@ -5,6 +5,7 @@ import Console from './Console/Console'
 import Network from './Network/Network'
 import Elements from './Elements/Elements'
 import Snippets from './Snippets/Snippets'
+import { bundledPlugins } from './Snippets/plugins'
 import Resources from './Resources/Resources'
 import Info from './Info/Info'
 import Sources from './Sources/Sources'
@@ -18,6 +19,7 @@ import isFn from 'licia/isFn'
 import isNum from 'licia/isNum'
 import isObj from 'licia/isObj'
 import each from 'licia/each'
+import keys from 'licia/keys'
 import isMobile from 'licia/isMobile'
 import viewportScale from 'licia/viewportScale'
 import detectBrowser from 'licia/detectBrowser'
@@ -104,7 +106,11 @@ export default {
 
     const devTools = this._devTools
 
-    return name ? devTools.get(name) : devTools
+    if (!name) return devTools
+    const tool = devTools.get(name)
+    const Plugin = bundledPlugins[name]
+    if (Plugin && tool instanceof Plugin && tool.plugin) return tool.plugin
+    return tool
   },
   add(tool) {
     if (!this._checkInit()) return
@@ -296,6 +302,7 @@ export default {
       'sources',
       'info',
       'snippets',
+      ...keys(bundledPlugins),
     ]
   ) {
     tool = toArr(tool)
@@ -303,7 +310,7 @@ export default {
     const devTools = this._devTools
 
     tool.forEach((name) => {
-      const Tool = this[upperFirst(name)]
+      const Tool = bundledPlugins[name] || this[upperFirst(name)]
       try {
         if (Tool) devTools.add(new Tool())
       } catch (e) {

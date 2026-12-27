@@ -8,6 +8,11 @@ const ESLintPlugin = require('eslint-webpack-plugin')
 
 process.traceDeprecation = true
 
+const pluginVersions = {}
+for (const [name, version] of Object.entries(pkg.devDependencies)) {
+  if (name.startsWith('eruda-')) pluginVersions[name.slice(6)] = version
+}
+
 const banner = pkg.name + ' v' + pkg.version + ' ' + pkg.homepage
 
 const postcssLoader = {
@@ -105,6 +110,7 @@ module.exports = {
   plugins: [
     new webpack.BannerPlugin(banner),
     new webpack.DefinePlugin({
+      PLUGIN_VERSIONS: JSON.stringify(pluginVersions),
       VERSION: '"' + pkg.version + '"',
     }),
     new ESLintPlugin(),

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eruda Full</title>
+<style>
+  * {box-sizing:border-box}
+  body {background:#101519;color:#f2f7f6;font:15px/1.55 system-ui,sans-serif;margin:0}
+  main {max-width:620px;margin:auto;padding:24px 20px 90px}
+  header,button {display:flex;align-items:center;gap:12px}
+  header {padding-bottom:22px;border-bottom:1px solid #314049}
+  .logo {background:#0b3834;color:#73eccd;border-radius:14px;padding:6px 10px 10px;font:700 25px monospace}
+  h1 {font-size:21px;line-height:1.25;margin:0}
+  h2 {font-size:28px;line-height:1.23;letter-spacing:-.7px;margin:24px 0 12px}
+  p,small {margin:0;color:#afbec5}
+  small {font-size:13px}
+  strong {font:700 16px monospace;color:#73eccd}
+  button {border:1px solid #34424a;border-radius:12px;color:inherit;background:#192228;padding:14px;font:600 15px system-ui;min-height:52px}
+  button:active {background:#24353b}
+  button:focus-visible {outline:2px solid #73eccd}
+  #launch {margin:20px 0 24px;color:#102624;background:#73eccd;width:100%;justify-content:space-between;border:0;padding:14px 18px}
+  .grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:9px;margin:12px 0 24px}
+  .grid button {gap:8px;justify-content:space-between;font-size:14px;padding:12px}
+  .grid button:after {content:'';width:6px;height:6px;border:solid #73eccd;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:3px}
+  footer {padding-top:14px;border-top:1px solid #314049;font-size:13px;color:#afbec5}
+  a {display:inline-block;color:#73eccd;padding:12px 0}
+</style>
+<main>
+  <header>
+    <span class="logo" aria-hidden="true">&gt;_</span>
+    <div><h1>Eruda Full</h1><small id="version">Đang tải công cụ…</small></div>
+  </header>
+  <h2>Kiểm tra trang web</h2>
+  <p>Nhập địa chỉ HTTPS ở thanh trên, nhấn mũi tên rồi chạm <strong>&gt;_</strong> để mở Eruda. Bạn cũng có thể thử ngay trên trang này.</p>
+  <button id="launch" data-tab="console">Mở Console <span>→</span></button>
+  <b>Công cụ có sẵn</b>
+  <div class="grid" id="tools"></div>
+  <footer>
+    Chỉ kiểm tra các trang bạn có quyền gỡ lỗi. Không dán mã lạ vào Console.
+    <br><a href="licenses.txt">Giấy phép nguồn mở</a>
+  </footer>
+</main>
+<script src="eruda.full.js"></script>
+<script>
+  eruda.init({defaults: {theme: 'Dark'}})
+  const tabs = ['Console','Elements','Network','Resources','Sources','Info','Snippets',
+    'Monitor','Features','Timing','Code','Benchmark','Geolocation','Orientation',
+    'Touches','Vue','Settings']
+  const tools = document.getElementById('tools')
+  const available = tabs.filter(name => eruda.get(name.toLowerCase()))
+  document.getElementById('version').textContent =
+    'v' + eruda.version + '  ·  ' + available.length + ' công cụ'
+  available.forEach(name => {
+    const button = document.createElement('button')
+    button.dataset.tab = name.toLowerCase()
+    button.textContent = name
+    tools.appendChild(button)
+  })
+  document.querySelector('main').addEventListener('click', event => {
+    const button = event.target.closest('[data-tab]')
+    if (!button) return
+    const tool = button.dataset.tab
+    eruda.show()
+    eruda.show(tool)
+    if (tool === 'console') console.log('Eruda Full', eruda.version, available)
+    if (tool === 'network') fetch('licenses.txt').then(response => response.text())
+  })
+</script>
+</html>

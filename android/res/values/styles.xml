@@ -1,0 +1,15 @@
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#73ECCD</item>
+        <item name="android:statusBarColor">#101519</item>
+        <item name="android:navigationBarColor">#101519</item>
+        <item name="android:windowBackground">#101519</item>
+    </style>
+    <style name="ToolbarButton" parent="@android:style/Widget.Material.ImageButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">12dp</item>
+    </style>
+</resources>

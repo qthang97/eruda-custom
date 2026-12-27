@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "lib": ["ES2015", "DOM"],
+    "types": [],
+    "strict": true
+  },
+  "files": ["eruda.d.ts"]
+}

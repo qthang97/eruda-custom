@@ -1,5 +1,6 @@
 import Tool from '../DevTools/Tool'
 import defSnippets from './defSnippets'
+import { addPluginSnippets } from './plugins'
 import $ from 'licia/$'
 import each from 'licia/each'
 import escape from 'licia/escape'
@@ -18,11 +19,12 @@ export default class Snippets extends Tool {
 
     this._snippets = []
   }
-  init($el) {
+  init($el, container) {
     super.init($el)
 
     this._bindEvent()
     this._addDefSnippets()
+    addPluginSnippets(this, container)
   }
   destroy() {
     super.destroy()
