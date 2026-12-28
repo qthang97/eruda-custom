@@ -1,0 +1,17 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="16dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Nhập từ 240 đến 2560 px CSS cho mỗi chiều." android:paddingBottom="16dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Chiều rộng" android:labelFor="@+id/width" />
+        <EditText android:id="@id/width" android:layout_width="match_parent" android:layout_height="48dp"
+            android:inputType="number" android:selectAllOnFocus="true" android:imeOptions="actionNext" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Chiều cao" android:labelFor="@+id/height" android:paddingTop="8dp" />
+        <EditText android:id="@id/height" android:layout_width="match_parent" android:layout_height="48dp"
+            android:inputType="number" android:selectAllOnFocus="true" android:imeOptions="actionDone" />
+    </LinearLayout>
+</ScrollView>

@@ -10,6 +10,14 @@ Trong [GitHub Actions](https://github.com/qthang97/eruda-custom/actions/workflow
 2. Để gỡ lỗi trang web của bạn, nhập địa chỉ HTTPS vào thanh trên, nhấn mũi tên rồi chạm **`>_`**. Nút hình ngôi nhà đưa bạn về trang thử nghiệm.
 3. Vuốt ngang thanh tab trong Eruda để đổi công cụ. Dùng nút quay lại để đóng bảng.
 
+## Giả lập kích thước trang
+
+Chạm **Giả lập** trên thanh địa chỉ và chọn một trong 8 kích thước có sẵn, từ 320 × 568 đến 1920 × 1080. Chọn **Tùy chỉnh** để nhập từ 240 đến 2560 pixel CSS cho mỗi chiều. Dùng **Xoay** để đổi chiều rộng và chiều cao, hoặc **Tắt** để trang lấp đầy vùng hiển thị như ban đầu.
+
+Trang chủ hiển thị kích thước thực tế mà trang web đo được. Tỷ lệ phần trăm trên thanh điều khiển cho biết mức thu nhỏ để vừa màn hình. Ứng dụng thay đổi kích thước của WebView và giữ nguyên trang đang mở. Độ phân giải hệ thống, mật độ điểm ảnh và thông tin trình duyệt của thiết bị vẫn giữ nguyên.
+
+Trên trang chủ, tìm công cụ bằng tên hoặc mô tả tiếng Việt. Ví dụ, gõ `do toc do` để tìm Benchmark.
+
 Ứng dụng chỉ hoạt động trong WebView của chính nó. Trang có chính sách bảo mật nội dung nghiêm ngặt có thể chặn việc nạp Eruda. Chỉ gỡ lỗi trên các trang bạn có quyền kiểm tra. Console có thể thực thi JavaScript trong trang đang mở.
 
 Bản APK dùng chữ ký thử nghiệm. Các bản build trên cùng máy dùng lại khóa trong `android/.signing/`. Mỗi lần chạy trên máy GitHub mới sẽ tạo khóa khác. Android không thể cài đè hai APK cùng tên gói nhưng khác chữ ký. Gỡ ứng dụng sẽ xóa dữ liệu cục bộ của ứng dụng.

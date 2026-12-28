@@ -31,6 +31,7 @@ public final class MainActivity extends Activity {
     private static final int REQUEST_LOCATION = 1;
     private WebView web;
     private EditText address;
+    private ResolutionController resolution;
     private GeolocationPermissions.Callback locationCallback;
     private String locationOrigin;
     private AlertDialog locationDialog;
@@ -48,7 +49,10 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        web.setBackgroundColor(0xff101519);
+        settings.setUseWideViewPort(false);
+        settings.setLoadWithOverviewMode(false);
+        web.setBackgroundColor(0xffffffff);
+        resolution = new ResolutionController(this, web, state);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !"https".equalsIgnoreCase(request.getUrl().getScheme());
@@ -199,10 +203,12 @@ public final class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        resolution.save(state);
         web.saveState(state);
     }
 
     @Override protected void onDestroy() {
+        resolution.dismiss();
         finishLocation(false);
         web.destroy();
         super.onDestroy();
