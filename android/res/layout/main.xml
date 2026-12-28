@@ -41,11 +41,16 @@
     </LinearLayout>
     <LinearLayout android:id="@+id/mode" android:visibility="gone"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:background="#E4F3EF" android:paddingStart="14dp" android:paddingEnd="6dp"
+        android:background="#E4F3EF" android:paddingStart="6dp" android:paddingEnd="2dp"
         android:gravity="center_vertical" android:orientation="horizontal">
         <TextView android:id="@+id/dimensions" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#173E39"
-            android:fontFamily="sans-serif-medium" android:accessibilityLiveRegion="polite" />
+            android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center"
+            android:background="?android:attr/selectableItemBackground" android:tooltipText="Vừa khung"
+            android:textSize="13sp" android:textColor="#173E39" android:fontFamily="sans-serif-medium" />
+        <Button style="@style/ToolbarText" android:id="@+id/zoom_out" android:text="−"
+            android:minWidth="48dp" android:textSize="22sp" android:contentDescription="Thu nhỏ trang" />
+        <Button style="@style/ToolbarText" android:id="@+id/zoom_in" android:text="+"
+            android:minWidth="48dp" android:textSize="22sp" android:contentDescription="Phóng to trang" />
         <Button style="@style/ToolbarText" android:id="@+id/rotate" android:text="Xoay"
             android:contentDescription="Đổi chiều rộng và chiều cao" />
         <Button style="@style/ToolbarText" android:id="@+id/disable" android:text="Tắt"

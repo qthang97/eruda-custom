@@ -53,6 +53,7 @@ public final class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setUseWideViewPort(false);
         settings.setLoadWithOverviewMode(false);
+        settings.setDisplayZoomControls(false);
         web.setBackgroundColor(0xffffffff);
         resolution = new ResolutionController(this, web, state);
         MousePad mouse = findViewById(R.id.pointer);
@@ -62,6 +63,10 @@ public final class MainActivity extends Activity {
             @Override public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
                 searchBar.visited(url);
                 if (!address.hasFocus()) address.setText(HOME.equals(url) ? "" : url);
+            }
+
+            @Override public void onScaleChanged(WebView view, float oldScale, float newScale) {
+                resolution.updateZoom(newScale);
             }
 
             @Override public void onPageCommitVisible(WebView view, String url) {

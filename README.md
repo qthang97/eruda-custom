@@ -24,6 +24,7 @@ Chạm một mục để mở lại, nhấn giữ để xóa riêng hoặc chọ
 
 Mở **Settings → Elements**, bật **Development View** rồi quay lại tab **Elements**. Chọn phần tử trong cây HTML bên trái hoặc dùng biểu tượng chọn trên trang. Cột phải hiển thị các quy tắc CSS và giá trị trình duyệt tính được. Một số biểu định kiểu khác nguồn có thể bị trình duyệt giới hạn quyền đọc.
 
+- Kéo thanh xanh nằm ngang phía trên hàng tab để đổi chiều cao bảng công cụ. Kéo lên để mở rộng, kéo xuống để thu gọn. Chiều cao được lưu theo trang. Nhấp đúp thanh kéo để về 80%.
 - Nhập bộ chọn CSS hoặc văn bản, nhấn Enter hoặc ↑ và ↓ để chuyển kết quả.
 - Kéo vạch xanh giữa hai cột để chỉnh độ rộng. Nhấp đúp vào vạch để chia đều.
 - Dùng hai ngón trên vùng HTML/CSS để thu phóng toàn khối từ 50% đến 300%. Vuốt ngang bằng một ngón bên ngoài vạch chia để đọc phần bị khuất. Thanh tìm kiếm và nút −, + vẫn ở vị trí cố định. Chạm số phần trăm để về 100%.
@@ -36,7 +37,7 @@ Trình duyệt lưu chế độ và tỷ lệ riêng cho từng nguồn trang we
 
 Chạm **Giả lập** trên thanh địa chỉ và chọn một trong 8 kích thước có sẵn, từ 320 × 568 đến 1920 × 1080. Chọn **Tùy chỉnh** để nhập từ 240 đến 2560 pixel CSS cho mỗi chiều. Dùng **Xoay** để đổi chiều rộng và chiều cao, hoặc **Tắt** để trang lấp đầy vùng hiển thị như ban đầu.
 
-Trang chủ hiển thị kích thước thực tế mà trang web đo được. Tỷ lệ phần trăm trên thanh điều khiển cho biết mức thu nhỏ để vừa màn hình. Ứng dụng thay đổi kích thước của WebView và giữ nguyên trang đang mở. Độ phân giải hệ thống, mật độ điểm ảnh và thông tin trình duyệt của thiết bị vẫn giữ nguyên.
+Trang chủ hiển thị kích thước thực tế mà trang web đo được. Tỷ lệ phần trăm trên thanh điều khiển cho biết mức zoom hiện tại. Dùng hai ngón trên trang web hoặc nút **− / +** ở cạnh kích thước để thu phóng trang. Chạm vào kích thước để trang vừa khung trở lại. Khi chuột ảo đang bật, hãy dùng nút **− / +**. Ứng dụng thay đổi kích thước của WebView và giữ nguyên trang đang mở. Độ phân giải hệ thống, mật độ điểm ảnh và thông tin trình duyệt của thiết bị vẫn giữ nguyên.
 
 Từ bản r4, WebView luôn nằm gọn trong màn hình. Khi giả lập, ứng dụng đặt tạm thẻ viewport để trình duyệt tự thu nhỏ nội dung. Kích thước thực tế có thể chênh vài pixel do làm tròn hoặc do trang tự điều chỉnh.
 

@@ -8,15 +8,12 @@ import last from 'licia/last'
 import each from 'licia/each'
 import isNum from 'licia/isNum'
 import nextTick from 'licia/nextTick'
-import $ from 'licia/$'
-import toNum from 'licia/toNum'
 import extend from 'licia/extend'
 import isStr from 'licia/isStr'
 import theme from 'licia/theme'
 import upperFirst from 'licia/upperFirst'
 import startWith from 'licia/startWith'
 import ready from 'licia/ready'
-import pointerEvent from 'licia/pointerEvent'
 import evalCss from '../lib/evalCss'
 import emitter from '../lib/emitter'
 import { isDarkTheme } from '../lib/themes'
@@ -25,7 +22,6 @@ import LunaModal from 'luna-modal'
 import LunaTab from 'luna-tab'
 import {
   classPrefix as c,
-  eventClient,
   hasSafeArea,
   safeStorage,
 } from '../lib/util'
@@ -49,10 +45,6 @@ export default class DevTools extends Emitter {
     this._isShow = false
     this._opacity = 1
     this._tools = {}
-    this._isResizing = false
-    this._resizeTimer = null
-    this._resizeStartY = 0
-    this._resizeStartSize = 0
     this._inline = inline
 
     this._initTpl()
@@ -66,6 +58,7 @@ export default class DevTools extends Emitter {
   show() {
     this._isShow = true
 
+    this._syncViewport()
     this._$el.show()
     this._tab.updateSlider()
 
@@ -221,7 +214,7 @@ export default class DevTools extends Emitter {
           step: 0.01,
         })
         .range(cfg, 'displaySize', 'Display Size', {
-          min: 40,
+          min: 25,
           max: 100,
           step: 1,
         })
@@ -255,6 +248,10 @@ export default class DevTools extends Emitter {
     this._tab.destroy()
     this._$el.remove()
     window.removeEventListener('resize', this._checkSafeArea)
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener('resize', this._syncViewport)
+      window.visualViewport.removeEventListener('scroll', this._syncViewport)
+    }
     emitter.off(emitter.SCALE, this._updateTabHeight)
   }
   _checkSafeArea = () => {
@@ -294,6 +291,7 @@ export default class DevTools extends Emitter {
     if (!isNum(height)) return
 
     this._$el.css({ height: height + '%' })
+    this._handle.setAttribute('aria-valuenow', Math.round(height))
   }
   _initTpl() {
     const $container = this.$container
@@ -301,7 +299,8 @@ export default class DevTools extends Emitter {
     $container.append(
       c(`
       <div class="dev-tools">
-        <div class="resizer"></div>
+        <div class="resizer" role="separator" tabindex="0" aria-orientation="horizontal"
+          aria-label="Chiều cao bảng công cụ" aria-valuemin="25" aria-valuemax="100"></div>
         <div class="tab"></div>
         <div class="tools"></div>
         <div class="notification"></div>
@@ -339,59 +338,81 @@ export default class DevTools extends Emitter {
   _initModal() {
     LunaModal.setContainer(this._$el.find(c('.modal')).get(0))
   }
-  _bindEvent() {
-    const $resizer = this._$el.find(c('.resizer'))
-    const $navBar = this._$el.find(c('.nav-bar'))
-    const $document = $(document)
-
+  // The simulated document can be much larger than the visible WebView.
+  // Keep the inspector anchored to the visible area as the page zooms or pans.
+  _syncViewport = () => {
+    const viewport = window.visualViewport
+    if (this._inline || !viewport) return
+    const el = this.$container.get(0)
+    if (!document.querySelector('meta[data-eruda-viewport]')) {
+      if (this._trackingViewport) {
+        Object.assign(el.style, {
+          left: '', top: '', width: '', height: '', transform: '', transformOrigin: '',
+        })
+        this._trackingViewport = false
+      }
+      return
+    }
+    if (!viewport.width || !viewport.height) return
+    this._trackingViewport = true
+    const width = Math.max(320, viewport.width * viewport.scale)
+    const factor = viewport.width / width
+    Object.assign(el.style, {
+      left: viewport.offsetLeft + 'px',
+      top: viewport.offsetTop + 'px',
+      width: width + 'px',
+      height: viewport.height / factor + 'px',
+      transformOrigin: '0 0',
+      transform: 'scale(' + factor + ')',
+    })
+  }
+  _bindResize() {
+    const bar = (this._handle = this._$el.find(c('.resizer')).get(0))
     if (this._inline) {
-      $resizer.hide()
+      bar.style.display = 'none'
+      return
     }
-
-    const startListener = (e) => {
+    this._$el.addClass(c('resizable'))
+    const clamp = size => Math.max(25, Math.min(100, Math.round(size)))
+    const save = size => this.config.set('displaySize', clamp(size))
+    let drag
+    bar.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return
       e.preventDefault()
-      e.stopPropagation()
-
-      e = e.origEvent
-      this._isResizing = true
-      this._resizeStartSize = this.config.get('displaySize')
-      this._resizeStartY = eventClient('y', e)
-
-      $resizer.css('height', '100%')
-
-      $document.on(pointerEvent('move'), moveListener)
-      $document.on(pointerEvent('up'), endListener)
+      const bounds = this.$container.get(0).getBoundingClientRect()
+      if (!bounds.height) return
+      const size = this.config.get('displaySize')
+      drag = { id: e.pointerId, y: e.clientY, height: bounds.height, size, next: size }
+      bar.setPointerCapture(e.pointerId)
     }
-    const moveListener = (e) => {
-      if (!this._isResizing) {
-        return
-      }
+    bar.onpointermove = e => {
+      if (!drag || e.pointerId !== drag.id) return
+      drag.next = clamp(drag.size + (drag.y - e.clientY) * 100 / drag.height)
+      this._setDisplaySize(drag.next)
+      bar.setAttribute('data-size', drag.next + '%')
+    }
+    bar.onlostpointercapture = e => {
+      if (!drag || e.pointerId !== drag.id) return
+      bar.removeAttribute('data-size')
+      save(drag.next)
+      drag = null
+    }
+    bar.ondblclick = () => save(80)
+    bar.onkeydown = e => {
+      if (!['ArrowUp', 'ArrowDown', 'Enter'].includes(e.key)) return
       e.preventDefault()
-      e.stopPropagation()
-
-      e = e.origEvent
-      const deltaY =
-        ((this._resizeStartY - eventClient('y', e)) / window.innerHeight) * 100
-      let displaySize = this._resizeStartSize + deltaY
-      if (displaySize < 40) {
-        displaySize = 40
-      } else if (displaySize > 100) {
-        displaySize = 100
-      }
-      this.config.set('displaySize', toNum(displaySize.toFixed(2)))
+      const size = this.config.get('displaySize')
+      save(e.key === 'Enter' ? 80 : size + (e.key === 'ArrowUp' ? 5 : -5))
     }
-    const endListener = () => {
-      clearTimeout(this._resizeTimer)
-      this._isResizing = false
-
-      $resizer.css('height', 10)
-
-      $document.off(pointerEvent('move'), moveListener)
-      $document.off(pointerEvent('up'), endListener)
+  }
+  _bindEvent() {
+    this._bindResize()
+    if (window.visualViewport && !this._inline) {
+      window.visualViewport.addEventListener('resize', this._syncViewport)
+      window.visualViewport.addEventListener('scroll', this._syncViewport)
+      this._syncViewport()
     }
-    $resizer.css('height', 10)
-    $resizer.on(pointerEvent('down'), startListener)
-
+    const $navBar = this._$el.find(c('.nav-bar'))
     $navBar.on('contextmenu', (e) => e.preventDefault())
     this.$container.on('click', (e) => e.stopPropagation())
     window.addEventListener('resize', this._checkSafeArea)

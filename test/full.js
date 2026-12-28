@@ -25,6 +25,28 @@ describe('Eruda Full distribution', function () {
     expect(document.querySelector('script[src*="unpkg.com"]')).toBeNull()
   })
 
+  it('resizes the panel without changing the Elements zoom', function () {
+    eruda.init()
+    const cfg = eruda.get().config
+    const initial = cfg.get('displaySize')
+    const elements = eruda.get('elements').config
+    const zoom = elements.get('developmentZoom')
+    const root = document.getElementById('eruda').shadowRoot
+    const bar = root.querySelector('.eruda-resizer')
+    try {
+      eruda.show('elements')
+      cfg.set('displaySize', 60)
+      bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
+      expect(cfg.get('displaySize')).toBe(65)
+      expect(root.querySelector('.eruda-dev-tools').style.height).toBe('65%')
+      bar.dispatchEvent(new MouseEvent('dblclick'))
+      expect(cfg.get('displaySize')).toBe(80)
+      expect(elements.get('developmentZoom')).toBe(zoom)
+    } finally {
+      cfg.set('displaySize', initial)
+    }
+  })
+
   it('finds DOM nodes, zooms and reverts live CSS in Development View', function () {
     eruda.init()
     const tool = eruda.get('elements')

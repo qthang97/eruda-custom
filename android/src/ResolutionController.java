@@ -24,6 +24,7 @@ final class ResolutionController {
     private final WebView web;
     private final View viewport, page;
     private float scale = 1f;
+    private float pageScale;
     private final View mode;
     private final TextView dimensions;
     private final float density;
@@ -38,6 +39,11 @@ final class ResolutionController {
         page = activity.findViewById(R.id.page);
         mode = activity.findViewById(R.id.mode);
         dimensions = activity.findViewById(R.id.dimensions);
+        activity.findViewById(R.id.zoom_in).setOnClickListener(v -> web.zoomIn());
+        activity.findViewById(R.id.zoom_out).setOnClickListener(v -> web.zoomOut());
+        dimensions.setOnClickListener(v -> {
+            if (pageScale > 0) web.zoomBy(Math.max(0.01f, Math.min(100f, scale * density / pageScale)));
+        });
         activity.findViewById(R.id.simulate).setOnClickListener(v -> chooseSize());
         activity.findViewById(R.id.rotate).setOnClickListener(v -> apply(height, width));
         activity.findViewById(R.id.disable).setOnClickListener(v -> apply(0, 0));
@@ -125,6 +131,8 @@ final class ResolutionController {
         width = w;
         height = h;
         mode.setVisibility(w == 0 ? View.GONE : View.VISIBLE);
+        web.getSettings().setSupportZoom(w != 0);
+        web.getSettings().setBuiltInZoomControls(w != 0);
         web.getSettings().setUseWideViewPort(w != 0);
         fit();
         if (w == 0) web.evaluateJavascript(ViewportFit.script(0, 0, 1), null);
@@ -138,7 +146,7 @@ final class ResolutionController {
             pw = fit.pixelsWide;
             ph = fit.pixelsHigh;
             scale = fit.scale;
-            dimensions.setText(label(width, height) + "  ·  " + Math.round(scale * 100) + "%");
+            showPercentage(scale);
         }
         ViewGroup.LayoutParams layout = page.getLayoutParams();
         if (layout.width != pw || layout.height != ph) {
@@ -147,6 +155,19 @@ final class ResolutionController {
             page.setLayoutParams(layout);
         }
         syncDocument();
+    }
+
+    void updateZoom(float newScale) {
+        // Android reports physical pixels per CSS pixel, including screen density.
+        pageScale = newScale;
+        if (width != 0) showPercentage(newScale / density);
+    }
+
+    private void showPercentage(float zoom) {
+        String size = label(width, height);
+        String percent = Math.round(zoom * 100) + "%";
+        dimensions.setText(size + "\n" + percent);
+        dimensions.setContentDescription(size + ", " + percent + ". Chạm để vừa khung");
     }
 
     void syncDocument() {

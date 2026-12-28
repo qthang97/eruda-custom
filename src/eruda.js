@@ -176,6 +176,7 @@ export default {
   _autoScale() {
     if (!isMobile()) return
 
+    if (document.querySelector('meta[data-eruda-viewport]')) return
     this.scale(1 / viewportScale())
   },
   _registerListener() {

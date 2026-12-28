@@ -22,7 +22,7 @@ final class ViewportFit {
 
     static String script(int w, int h, float scale) {
         String value = w == 0 ? "" : "width=" + w + ",height=" + h + ",initial-scale=" + scale
-                + ",minimum-scale=" + scale + ",maximum-scale=" + scale;
+                + ",minimum-scale=" + scale + ",maximum-scale=5,user-scalable=yes";
         // Leave the site's own viewport intact. Removing a meta alone does not
         // reset Chromium's current zoom, so explicitly restore the previous value.
         return "(function(value){var head=document.head;if(!head)return;"
