@@ -378,12 +378,14 @@ export default class Detail {
 
     settings
       .remove(cfg, 'overrideEventTarget')
-      .remove(cfg, 'observeElement')
+      .remove(cfg, 'developmentView')
       .remove('Elements')
   }
   _initCfg() {
     const cfg = (this.config = Settings.createCfg('elements', {
       overrideEventTarget: true,
+      developmentView: false,
+      developmentZoom: 100,
     }))
 
     if (cfg.get('overrideEventTarget')) this.overrideEventTarget()
@@ -400,6 +402,7 @@ export default class Detail {
 
     settings
       .text('Elements')
+      .switch(cfg, 'developmentView', 'Development View · HTML và CSS hai cột')
       .switch(cfg, 'overrideEventTarget', 'Catch Event Listeners')
 
     settings.separator()

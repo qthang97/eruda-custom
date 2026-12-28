@@ -10,6 +10,16 @@ Trong [GitHub Actions](https://github.com/qthang97/eruda-custom/actions/workflow
 2. Để gỡ lỗi trang web của bạn, nhập địa chỉ HTTPS vào thanh trên, nhấn mũi tên rồi chạm **`>_`**. Nút hình ngôi nhà đưa bạn về trang thử nghiệm.
 3. Vuốt ngang thanh tab trong Eruda để đổi công cụ. Dùng nút quay lại để đóng bảng.
 
+## Development View
+
+Mở **Settings → Elements**, bật **Development View** rồi quay lại tab **Elements**. Chọn phần tử trong cây HTML bên trái hoặc dùng biểu tượng chọn trên trang. Cột phải hiển thị các quy tắc CSS và giá trị trình duyệt tính được. Một số biểu định kiểu khác nguồn có thể bị trình duyệt giới hạn quyền đọc.
+
+- Nhập bộ chọn CSS hoặc văn bản, nhấn Enter hoặc ↑ và ↓ để chuyển kết quả.
+- Dùng − và + để thu phóng từ 50% đến 200%. Chạm số phần trăm để về 100%.
+- Chạm một dòng CSS hoặc nhập một khai báo như `color: red` rồi chọn **Áp dụng**. Thay đổi chỉ áp dụng cho phần tử đang chọn trên trang hiện tại. **Hoàn tác** có hiệu lực trước khi chọn phần tử khác. Tải lại trang để bỏ các chỉnh sửa tạm thời.
+
+Trình duyệt lưu chế độ và tỷ lệ riêng cho từng nguồn trang web.
+
 ## Giả lập kích thước trang
 
 Chạm **Giả lập** trên thanh địa chỉ và chọn một trong 8 kích thước có sẵn, từ 320 × 568 đến 1920 × 1080. Chọn **Tùy chỉnh** để nhập từ 240 đến 2560 pixel CSS cho mỗi chiều. Dùng **Xoay** để đổi chiều rộng và chiều cao, hoặc **Tắt** để trang lấp đầy vùng hiển thị như ban đầu.

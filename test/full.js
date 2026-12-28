@@ -25,6 +25,43 @@ describe('Eruda Full distribution', function () {
     expect(document.querySelector('script[src*="unpkg.com"]')).toBeNull()
   })
 
+  it('finds DOM nodes, zooms and reverts live CSS in Development View', function () {
+    eruda.init()
+    const tool = eruda.get('elements')
+    const root = document.getElementById('eruda').shadowRoot
+    const target = document.createElement('p')
+    target.id = 'dev-view-test-target'
+    target.textContent = 'Development view test content'
+    document.body.appendChild(target)
+    const prev = tool.config.get('developmentView')
+    const zoom = tool.config.get('developmentZoom')
+    try {
+      tool.config.set('developmentView', true)
+      eruda.show('elements')
+      const bar = root.querySelector('.eruda-dev-toolbar')
+      const editor = root.querySelector('.eruda-dev-editor')
+      bar.querySelector('input').value = '#' + target.id
+      bar.querySelectorAll('button')[1].click()
+      expect(tool._curNode).toBe(target)
+      expect(root.querySelector('.eruda-element-name').textContent).toContain(target.id)
+      bar.querySelectorAll('button')[3].click()
+      bar.querySelectorAll('button')[4].click()
+      expect(tool.config.get('developmentZoom')).toBe(110)
+      editor.querySelector('input').value = 'color: red'
+      editor.querySelector('button[type=submit]').click()
+      expect(target.style.color).toBe('red')
+      editor.querySelector('button[type=button]').click()
+      expect(target.hasAttribute('style')).toBe(false)
+      tool.config.set('developmentView', false)
+      expect(getComputedStyle(bar).display).toBe('none')
+    } finally {
+      tool.config.set('developmentZoom', zoom)
+      tool.config.set('developmentView', prev)
+      tool.select(document.body)
+      target.remove()
+    }
+  })
+
   it('opens each bundled tool without loading plugins from a CDN', function (done) {
     eruda.init({ useShadowDom: false })
     // Exercise the geolocation UI without contacting map services or a device.

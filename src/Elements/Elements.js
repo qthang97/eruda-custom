@@ -14,6 +14,7 @@ import LunaDomViewer from 'luna-dom-viewer'
 import { isErudaEl, classPrefix as c, isChobitsuEl } from '../lib/util'
 import evalCss from '../lib/evalCss'
 import Detail from './Detail'
+import DevelopmentView from './DevelopmentView'
 import chobitsu from '../lib/chobitsu'
 import emitter from '../lib/emitter'
 import { formatNodeName } from './util'
@@ -41,7 +42,9 @@ export default class Elements extends Tool {
     this._detail = new Detail(this._$detail, container)
     this.config = this._detail.config
     this._splitMediaQuery = new MediaQuery('screen and (min-width: 680px)')
-    this._splitMode = this._splitMediaQuery.isMatch()
+    this._development = new DevelopmentView($el.get(0), this.config, node => this.select(node))
+    this.config.on('change', this._onConfig)
+    this._updateLayout()
     this._domViewer = new LunaDomViewer(this._$domViewer.get(0), {
       node: this._htmlEl,
       ignore: (node) => isErudaEl(node) || isChobitsuEl(node),
@@ -79,6 +82,7 @@ export default class Elements extends Tool {
 
     emitter.off(emitter.SCALE, this._updateScale)
     evalCss.remove(this._style)
+    this.config.off('change', this._onConfig)
     this._detail.destroy()
     chobitsu
       .domain('Overlay')
@@ -121,6 +125,7 @@ export default class Elements extends Tool {
     } else {
       this._detail.show(this._curNode.parentNode || this._curNode.host)
     }
+    this._development.select(this._detail._curEl)
   }
   _initTpl() {
     const $el = this._$el
@@ -196,16 +201,20 @@ export default class Elements extends Tool {
       .domain('Overlay')
       .on('inspectNodeRequested', this._inspectNodeRequested)
 
-    this._splitMediaQuery.on('match', () => {
-      this._splitMode = true
-      this._showDetail()
-    })
-    this._splitMediaQuery.on('unmatch', () => {
-      this._splitMode = false
-      this._detail.hide()
-    })
+    this._splitMediaQuery.on('match', this._updateLayout)
+    this._splitMediaQuery.on('unmatch', this._updateLayout)
 
     emitter.on(emitter.SCALE, this._updateScale)
+  }
+  _onConfig = (key) => {
+    if (key === 'developmentView') this._updateLayout()
+  }
+  _updateLayout = () => {
+    const enabled = this.config.get('developmentView')
+    this._development.toggle(enabled)
+    this._splitMode = enabled || this._splitMediaQuery.isMatch()
+    if (this._splitMode) this._showDetail()
+    else if (this._curNode) this._detail.hide()
   }
   _updateScale = (scale) => {
     this._splitMediaQuery.setQuery(`screen and (min-width: ${680 * scale}px)`)
