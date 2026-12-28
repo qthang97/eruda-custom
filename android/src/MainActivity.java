@@ -53,7 +53,17 @@ public final class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(false);
         web.setBackgroundColor(0xffffffff);
         resolution = new ResolutionController(this, web, state);
+        MousePad mouse = findViewById(R.id.pointer);
+        mouse.bind(web, findViewById(R.id.mouse));
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageCommitVisible(WebView view, String url) {
+                resolution.syncDocument();
+            }
+
+            @Override public void onPageFinished(WebView view, String url) {
+                resolution.syncDocument();
+            }
+
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !"https".equalsIgnoreCase(request.getUrl().getScheme());
             }

@@ -22,7 +22,8 @@ final class ResolutionController {
     private static final String STATE = "viewportSize";
     private final Activity activity;
     private final WebView web;
-    private final View viewport;
+    private final View viewport, page;
+    private float scale = 1f;
     private final View mode;
     private final TextView dimensions;
     private final float density;
@@ -34,6 +35,7 @@ final class ResolutionController {
         this.web = web;
         density = activity.getResources().getDisplayMetrics().density;
         viewport = activity.findViewById(R.id.viewport);
+        page = activity.findViewById(R.id.page);
         mode = activity.findViewById(R.id.mode);
         dimensions = activity.findViewById(R.id.dimensions);
         activity.findViewById(R.id.simulate).setOnClickListener(v -> chooseSize());
@@ -123,26 +125,31 @@ final class ResolutionController {
         width = w;
         height = h;
         mode.setVisibility(w == 0 ? View.GONE : View.VISIBLE);
-        // WebView lays out in physical pixels. At initial scale 1, one CSS px is one dp.
-        ViewGroup.LayoutParams layout = web.getLayoutParams();
-        layout.width = w == 0 ? MATCH_PARENT : Math.round(w * density);
-        layout.height = h == 0 ? MATCH_PARENT : Math.round(h * density);
-        web.setLayoutParams(layout);
+        web.getSettings().setUseWideViewPort(w != 0);
         fit();
+        if (w == 0) web.evaluateJavascript(ViewportFit.script(0, 0, 1), null);
     }
 
     private void fit() {
-        float scale = 1;
-        if (width != 0 && viewport.getWidth() > 0 && viewport.getHeight() > 0) {
-            // Transform the centered view only after sizing it. Android maps touch
-            // coordinates back to the unscaled document, including after rotation.
-            ViewGroup.LayoutParams layout = web.getLayoutParams();
-            scale = Math.min(viewport.getWidth() / (float) layout.width,
-                             viewport.getHeight() / (float) layout.height);
-            scale = Math.min(1f, scale);
+        int pw = MATCH_PARENT, ph = MATCH_PARENT;
+        if (width != 0) {
+            if (viewport.getWidth() == 0 || viewport.getHeight() == 0) return;
+            ViewportFit fit = new ViewportFit(width, height, viewport.getWidth(), viewport.getHeight(), density);
+            pw = fit.pixelsWide;
+            ph = fit.pixelsHigh;
+            scale = fit.scale;
             dimensions.setText(label(width, height) + "  ·  " + Math.round(scale * 100) + "%");
         }
-        web.setScaleX(scale);
-        web.setScaleY(scale);
+        ViewGroup.LayoutParams layout = page.getLayoutParams();
+        if (layout.width != pw || layout.height != ph) {
+            layout.width = pw;
+            layout.height = ph;
+            page.setLayoutParams(layout);
+        }
+        syncDocument();
+    }
+
+    void syncDocument() {
+        if (width != 0) web.evaluateJavascript(ViewportFit.script(width, height, scale), null);
     }
 }

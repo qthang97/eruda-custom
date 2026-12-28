@@ -8,13 +8,16 @@
         <EditText android:id="@+id/address"
             android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
             android:background="@drawable/address" android:paddingHorizontal="10dp"
-            android:hint="Địa chỉ web" android:imeOptions="actionGo"
+            android:hint="Địa chỉ" android:imeOptions="actionGo"
             android:inputType="textUri" android:maxLines="1" android:selectAllOnFocus="true"
             android:textSize="15sp" android:textColor="#162526" android:textColorHint="#546467" />
         <ImageButton style="@style/ToolbarButton" android:id="@+id/go"
             android:src="@drawable/ic_go" android:contentDescription="Mở hoặc tải lại trang" />
         <Button style="@style/ToolbarText" android:id="@+id/simulate"
             android:text="Giả lập" android:contentDescription="Giả lập độ phân giải" />
+        <ImageButton style="@style/ToolbarButton" android:id="@+id/mouse"
+            android:src="@drawable/ic_mouse" android:tooltipText="Giả lập chuột"
+            android:contentDescription="Bật giả lập chuột" />
         <ImageButton style="@style/ToolbarButton" android:id="@+id/tools"
             android:src="@drawable/ic_terminal" android:contentDescription="Mở Eruda Full" />
     </LinearLayout>
@@ -34,7 +37,13 @@
         android:layout_width="match_parent" android:layout_height="2dp" android:visibility="invisible" />
     <FrameLayout android:id="@+id/viewport" android:background="#E5EAEC"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <WebView android:id="@+id/web" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:layout_gravity="center" />
+        <FrameLayout android:id="@+id/page" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:layout_gravity="center">
+            <WebView android:id="@+id/web" android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+            <io.github.qthang97.eruda.MousePad android:id="@+id/pointer"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:visibility="gone" android:contentDescription="Bàn di chuột" />
+        </FrameLayout>
     </FrameLayout>
 </LinearLayout>

@@ -16,6 +16,12 @@ Chạm **Giả lập** trên thanh địa chỉ và chọn một trong 8 kích t
 
 Trang chủ hiển thị kích thước thực tế mà trang web đo được. Tỷ lệ phần trăm trên thanh điều khiển cho biết mức thu nhỏ để vừa màn hình. Ứng dụng thay đổi kích thước của WebView và giữ nguyên trang đang mở. Độ phân giải hệ thống, mật độ điểm ảnh và thông tin trình duyệt của thiết bị vẫn giữ nguyên.
 
+Từ bản r4, WebView luôn nằm gọn trong màn hình. Khi giả lập, ứng dụng đặt tạm thẻ viewport để trình duyệt tự thu nhỏ nội dung. Kích thước thực tế có thể chênh vài pixel do làm tròn hoặc do trang tự điều chỉnh.
+
+## Chuột ảo
+
+Chạm biểu tượng chuột bên cạnh **Giả lập** để bật hoặc tắt. Vuốt một ngón để di chuyển con trỏ, chạm để nhấp tại đầu mũi tên và vuốt hai ngón để cuộn. Nút này hoạt động cả ở kích thước mặc định. Ứng dụng gửi thao tác di chuột và cuộn đến WebView, còn thao tác nhấp được chuyển thành một lần chạm tại vị trí con trỏ.
+
 Trên trang chủ, tìm công cụ bằng tên hoặc mô tả tiếng Việt. Ví dụ, gõ `do toc do` để tìm Benchmark.
 
 Ứng dụng chỉ hoạt động trong WebView của chính nó. Trang có chính sách bảo mật nội dung nghiêm ngặt có thể chặn việc nạp Eruda. Chỉ gỡ lỗi trên các trang bạn có quyền kiểm tra. Console có thể thực thi JavaScript trong trang đang mở.
