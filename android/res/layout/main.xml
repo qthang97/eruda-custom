@@ -13,8 +13,9 @@
             android:textSize="15sp" android:textColor="#162526" android:textColorHint="#546467" />
         <ImageButton style="@style/ToolbarButton" android:id="@+id/go"
             android:src="@drawable/ic_go" android:contentDescription="Tìm Google hoặc mở địa chỉ" />
-        <Button style="@style/ToolbarText" android:id="@+id/history"
-            android:visibility="gone" android:text="Lịch sử" android:contentDescription="Lịch sử tìm kiếm"/>
+        <Button style="@style/ToolbarText" android:id="@+id/star"
+            android:visibility="gone" android:text="☆" android:textSize="25sp"
+            android:contentDescription="Đánh dấu trang đang mở" />
         <Button style="@style/ToolbarText" android:id="@+id/cancel_search"
             android:visibility="gone" android:text="Hủy"/>
         <Button style="@style/ToolbarText" android:id="@+id/simulate"
@@ -24,6 +25,19 @@
             android:contentDescription="Bật giả lập chuột" />
         <ImageButton style="@style/ToolbarButton" android:id="@+id/tools"
             android:src="@drawable/ic_terminal" android:contentDescription="Mở Eruda Full" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/library" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="#F0F5F4" android:orientation="horizontal">
+        <Button style="@style/ToolbarText" android:id="@+id/history"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:text="Từ khóa" android:contentDescription="Lịch sử tìm kiếm" />
+        <Button style="@style/ToolbarText" android:id="@+id/visits"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:text="Đã xem" android:contentDescription="Lịch sử duyệt web" />
+        <Button style="@style/ToolbarText" android:id="@+id/favorites"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:text="Yêu thích" android:contentDescription="Trang yêu thích" />
     </LinearLayout>
     <LinearLayout android:id="@+id/mode" android:visibility="gone"
         android:layout_width="match_parent" android:layout_height="wrap_content"

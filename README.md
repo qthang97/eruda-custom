@@ -10,9 +10,15 @@ Trong [GitHub Actions](https://github.com/qthang97/eruda-custom/actions/workflow
 2. Để gỡ lỗi trang web của bạn, nhập địa chỉ HTTPS vào thanh trên, nhấn mũi tên rồi chạm **`>_`**. Nút hình ngôi nhà đưa bạn về trang thử nghiệm.
 3. Vuốt ngang thanh tab trong Eruda để đổi công cụ. Dùng nút quay lại để đóng bảng.
 
-## Tìm kiếm trên Google
+## Tìm kiếm và lưu trang
 
-Chạm thanh địa chỉ, nhập từ khóa rồi nhấn **→** để tìm trên Google. Tên miền hoặc địa chỉ HTTPS mở trực tiếp. Ứng dụng lưu tối đa 50 từ khóa gần nhất trong bộ nhớ riêng trên máy. Khi nhập, chạm **Lịch sử** để xem, chạm một mục để tìm lại, nhấn giữ để xóa hoặc chọn **Xóa tất cả**. Thao tác này chỉ xóa danh sách từ khóa của ứng dụng. Lịch sử trong tài khoản Google được quản lý riêng.
+Chạm thanh địa chỉ, nhập từ khóa rồi nhấn **→** để tìm trên Google. Tên miền hoặc địa chỉ HTTPS mở trực tiếp. Ứng dụng lưu tối đa 50 từ khóa gần nhất trong bộ nhớ riêng trên máy. Chạm thanh địa chỉ để xem ba danh sách lưu trên máy.
+
+- **Từ khóa** giữ lại lịch sử tìm kiếm của bản r6.
+- **Đã xem** lưu 200 URL HTTPS gần nhất. Khi bạn mở lại một URL, ứng dụng đưa URL đó lên đầu danh sách. Trang nội bộ và địa chỉ có thông tin đăng nhập bị loại trừ.
+- **Yêu thích** lưu các trang bạn đánh dấu bằng ☆ bên cạnh thanh địa chỉ. Chạm ★ để bỏ đánh dấu trang đang mở.
+
+Chạm một mục để mở lại, nhấn giữ để xóa riêng hoặc chọn **Xóa tất cả** trong danh sách đó. Ba danh sách độc lập. URL có thể chứa từ khóa tìm kiếm hoặc thông tin riêng tư trong tham số. Xóa từ khóa vẫn giữ URL kết quả trong **Đã xem** nếu bạn chưa xóa mục đó. Tài khoản Google quản lý lịch sử riêng.
 
 ## Development View
 

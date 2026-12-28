@@ -42,7 +42,7 @@ public final class MainActivity extends Activity {
         setContentView(R.layout.main);
         web = findViewById(R.id.web);
         address = findViewById(R.id.address);
-        searchBar = new SearchBar(this, address, this::navigate, this::cancelSearch);
+        searchBar = new SearchBar(this, address, web::getUrl, this::navigate, this::cancelSearch);
         ProgressBar progress = findViewById(R.id.progress);
 
         WebSettings settings = web.getSettings();
@@ -58,6 +58,12 @@ public final class MainActivity extends Activity {
         MousePad mouse = findViewById(R.id.pointer);
         mouse.bind(web, findViewById(R.id.mouse));
         web.setWebViewClient(new WebViewClient() {
+            // Main-frame commits, including links, history navigation and pushState.
+            @Override public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
+                searchBar.visited(url);
+                if (!address.hasFocus()) address.setText(HOME.equals(url) ? "" : url);
+            }
+
             @Override public void onPageCommitVisible(WebView view, String url) {
                 resolution.syncDocument();
             }
