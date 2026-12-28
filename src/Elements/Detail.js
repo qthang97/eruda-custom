@@ -386,6 +386,7 @@ export default class Detail {
       overrideEventTarget: true,
       developmentView: false,
       developmentZoom: 100,
+      developmentSplit: 50,
     }))
 
     if (cfg.get('overrideEventTarget')) this.overrideEventTarget()

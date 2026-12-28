@@ -8,11 +8,15 @@
         <EditText android:id="@+id/address"
             android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
             android:background="@drawable/address" android:paddingHorizontal="10dp"
-            android:hint="Địa chỉ" android:imeOptions="actionGo"
-            android:inputType="textUri" android:maxLines="1" android:selectAllOnFocus="true"
+            android:hint="Tìm kiếm" android:imeOptions="actionGo"
+            android:inputType="text|textNoSuggestions" android:maxLines="1" android:selectAllOnFocus="true"
             android:textSize="15sp" android:textColor="#162526" android:textColorHint="#546467" />
         <ImageButton style="@style/ToolbarButton" android:id="@+id/go"
-            android:src="@drawable/ic_go" android:contentDescription="Mở hoặc tải lại trang" />
+            android:src="@drawable/ic_go" android:contentDescription="Tìm Google hoặc mở địa chỉ" />
+        <Button style="@style/ToolbarText" android:id="@+id/history"
+            android:visibility="gone" android:text="Lịch sử" android:contentDescription="Lịch sử tìm kiếm"/>
+        <Button style="@style/ToolbarText" android:id="@+id/cancel_search"
+            android:visibility="gone" android:text="Hủy"/>
         <Button style="@style/ToolbarText" android:id="@+id/simulate"
             android:text="Giả lập" android:contentDescription="Giả lập độ phân giải" />
         <ImageButton style="@style/ToolbarButton" android:id="@+id/mouse"

@@ -32,6 +32,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private EditText address;
     private ResolutionController resolution;
+    private SearchBar searchBar;
     private GeolocationPermissions.Callback locationCallback;
     private String locationOrigin;
     private AlertDialog locationDialog;
@@ -41,6 +42,7 @@ public final class MainActivity extends Activity {
         setContentView(R.layout.main);
         web = findViewById(R.id.web);
         address = findViewById(R.id.address);
+        searchBar = new SearchBar(this, address, this::navigate, this::cancelSearch);
         ProgressBar progress = findViewById(R.id.progress);
 
         WebSettings settings = web.getSettings();
@@ -133,7 +135,17 @@ public final class MainActivity extends Activity {
             navigate(HOME);
             return;
         }
-        if (!input.contains("://")) input = "https://" + input;
+        SearchInput.Kind kind = SearchInput.classify(input);
+        if (kind == SearchInput.Kind.INVALID) {
+            address.setError("Hãy nhập từ khóa hoặc địa chỉ HTTPS hợp lệ");
+            return;
+        }
+        if (kind == SearchInput.Kind.SEARCH) {
+            searchBar.search(input);
+            return;
+        }
+        if (input.startsWith("//")) input = "https:" + input;
+        else if (!input.contains("://")) input = "https://" + input;
         Uri uri = Uri.parse(input);
         if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
                 || uri.getHost().isEmpty() || uri.getUserInfo() != null || input.contains(" ")) {
@@ -141,6 +153,13 @@ public final class MainActivity extends Activity {
             return;
         }
         navigate(uri.normalizeScheme().toString());
+    }
+
+    private void cancelSearch() {
+        getSystemService(InputMethodManager.class).hideSoftInputFromWindow(address.getWindowToken(), 0);
+        address.setError(null);
+        address.setText(HOME.equals(web.getUrl()) ? "" : web.getUrl());
+        web.requestFocus();
     }
 
     private void navigate(String url) {
@@ -204,6 +223,10 @@ public final class MainActivity extends Activity {
     }
 
     private void handleBack() {
+        if (address.hasFocus()) {
+            cancelSearch();
+            return;
+        }
         web.evaluateJavascript("!!(window.eruda && eruda._isInit && eruda.get()._isShow)", visible -> {
             if ("true".equals(visible)) web.evaluateJavascript("eruda.hide()", null);
             else if (web.canGoBack()) web.goBack();
@@ -218,6 +241,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        searchBar.dismiss();
         resolution.dismiss();
         finishLocation(false);
         web.destroy();

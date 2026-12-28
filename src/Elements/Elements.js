@@ -131,7 +131,8 @@ export default class Elements extends Tool {
     const $el = this._$el
 
     $el.html(
-      c(`<div class="elements">
+      c(`<div class="dev-scroll"><div class="dev-surface"><div class="dev-canvas">
+      <div class="elements">
         <div class="control">
           <span class="icon icon-select select"></span>
           <span class="icon icon-eye show-detail"></span>
@@ -143,7 +144,9 @@ export default class Elements extends Tool {
         </div>
         <div class="crumbs"></div>
       </div>
-      <div class="detail"></div>`)
+      <div class="detail"></div>
+      <div class="dev-divider" role="separator" tabindex="0" aria-label="Thay đổi độ rộng HTML và CSS" aria-orientation="vertical"></div>
+      </div></div></div>`)
     )
 
     this._$detail = $el.find(c('.detail'))

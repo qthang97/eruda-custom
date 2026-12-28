@@ -8,6 +8,11 @@ export default class DevelopmentView {
     this.panel = root.querySelector(c('.element'))
     this.tree = root.querySelector(c('.dom-viewer'))
     this.zoom = config.get('developmentZoom') || 100
+    this.scroll = root.querySelector(c('.dev-scroll'))
+    this.canvas = root.querySelector(c('.dev-canvas'))
+    this.divider = root.querySelector(c('.dev-divider'))
+    this.setSplit(config.get('developmentSplit') || 50)
+    this.bindGestures()
     this.history = []
     const toolbar = document.createElement('div')
     toolbar.className = c('dev-toolbar')
@@ -65,13 +70,108 @@ export default class DevelopmentView {
   toggle(enabled) {
     this.enabled = !!enabled
     this.root.classList.toggle(c('development'),this.enabled)
-    this.root.style.setProperty('--dev-zoom', String(this.zoom/100))
+    this.renderZoom(this.zoom)
+  }
+  renderZoom(percent) {
+    this.zoom = Math.min(300, Math.max(50, Math.round(percent)))
+    this.root.style.setProperty('--dev-zoom', String(this.zoom / 100))
+    this.root.style.setProperty('--dev-width', Math.max(100, this.zoom) + '%')
     this.percent.textContent = this.zoom + '%'
   }
   resize(percent) {
-    this.zoom = Math.min(200,Math.max(50,percent))
-    this.config.set('developmentZoom',this.zoom)
-    this.toggle(true)
+    const middle = this.scroll.clientWidth / 2
+    const fraction = (this.scroll.scrollLeft + middle) / this.canvas.getBoundingClientRect().width
+    this.renderZoom(percent)
+    this.scroll.scrollLeft = fraction * this.canvas.getBoundingClientRect().width - middle
+    this.config.set('developmentZoom', this.zoom)
+  }
+  setSplit(percent) {
+    this.split = Math.max(15, Math.min(85, Math.round(percent)))
+    this.root.style.setProperty('--dev-split', this.split + '%')
+    this.divider.setAttribute('aria-valuenow', this.split)
+  }
+  bindGestures() {
+    const divider = this.divider
+    const scroll = this.scroll
+    let dragging = null
+    let pinch = null
+    let pan = null
+    divider.setAttribute('aria-valuemin', 15)
+    divider.setAttribute('aria-valuemax', 85)
+    divider.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return
+      dragging = e.pointerId
+      divider.setPointerCapture(dragging)
+    }
+    divider.onpointermove = e => {
+      if (dragging !== e.pointerId || pinch) return
+      const rect = this.canvas.getBoundingClientRect()
+      this.setSplit(100 * (e.clientX - rect.left) / rect.width)
+    }
+    divider.onlostpointercapture = () => {
+      dragging = null
+      this.config.set('developmentSplit', this.split)
+    }
+    divider.onkeydown = e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) return
+      e.preventDefault()
+      this.setSplit(e.key === 'Enter' ? 50 : this.split + (e.key === 'ArrowLeft' ? -5 : 5))
+      this.config.set('developmentSplit', this.split)
+    }
+    divider.ondblclick = () => {
+      this.setSplit(50)
+      this.config.set('developmentSplit', this.split)
+    }
+
+    const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+    scroll.addEventListener('touchstart', e => {
+      if (!this.enabled) return
+      const [a, b] = e.touches
+      if (b) {
+        e.preventDefault()
+        pan = null
+        const rect = this.canvas.getBoundingClientRect()
+        pinch = {
+          zoom: this.zoom,
+          distance: Math.max(1, distance(a,b)),
+          fraction: ((a.clientX + b.clientX) / 2 - rect.left) / rect.width,
+        }
+      } else if (e.target !== divider && !e.target.closest('input,textarea')) {
+        pan = { x: a.clientX, y: a.clientY, left: scroll.scrollLeft }
+      }
+    }, { passive: false })
+    scroll.addEventListener('touchmove', e => {
+      if (!this.enabled) return
+      const [a, b] = e.touches
+      if (pinch && b) {
+        if (e.cancelable) e.preventDefault()
+        this.renderZoom(pinch.zoom * distance(a,b) / pinch.distance)
+        const center = (a.clientX + b.clientX) / 2 - scroll.getBoundingClientRect().left
+        scroll.scrollLeft = pinch.fraction * this.canvas.getBoundingClientRect().width - center
+      } else if (pan && scroll.scrollWidth > scroll.clientWidth) {
+        const dx = pan.x - a.clientX
+        if (!pan.horizontal && Math.abs(dx) < Math.abs(pan.y - a.clientY)) {
+          pan = null
+          return
+        }
+        pan.horizontal = true
+        const next = pan.left + dx
+        // At the outer edges let long DOM lines and CSS tables scroll normally.
+        if ((pan.left === 0 && dx < 0) ||
+            (pan.left >= scroll.scrollWidth - scroll.clientWidth - 1 && dx > 0)) return
+        if (e.cancelable) e.preventDefault()
+        scroll.scrollLeft = next
+      }
+    }, { passive: false })
+    const end = e => {
+      pan = null
+      if (pinch && e.touches.length < 2) {
+        this.config.set('developmentZoom', this.zoom)
+        pinch = null
+      }
+    }
+    scroll.addEventListener('touchend', end)
+    scroll.addEventListener('touchcancel', end)
   }
   find(step) {
     const query = this.query.value.trim()

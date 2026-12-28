@@ -10,12 +10,18 @@ Trong [GitHub Actions](https://github.com/qthang97/eruda-custom/actions/workflow
 2. Để gỡ lỗi trang web của bạn, nhập địa chỉ HTTPS vào thanh trên, nhấn mũi tên rồi chạm **`>_`**. Nút hình ngôi nhà đưa bạn về trang thử nghiệm.
 3. Vuốt ngang thanh tab trong Eruda để đổi công cụ. Dùng nút quay lại để đóng bảng.
 
+## Tìm kiếm trên Google
+
+Chạm thanh địa chỉ, nhập từ khóa rồi nhấn **→** để tìm trên Google. Tên miền hoặc địa chỉ HTTPS mở trực tiếp. Ứng dụng lưu tối đa 50 từ khóa gần nhất trong bộ nhớ riêng trên máy. Khi nhập, chạm **Lịch sử** để xem, chạm một mục để tìm lại, nhấn giữ để xóa hoặc chọn **Xóa tất cả**. Thao tác này chỉ xóa danh sách từ khóa của ứng dụng. Lịch sử trong tài khoản Google được quản lý riêng.
+
 ## Development View
 
 Mở **Settings → Elements**, bật **Development View** rồi quay lại tab **Elements**. Chọn phần tử trong cây HTML bên trái hoặc dùng biểu tượng chọn trên trang. Cột phải hiển thị các quy tắc CSS và giá trị trình duyệt tính được. Một số biểu định kiểu khác nguồn có thể bị trình duyệt giới hạn quyền đọc.
 
 - Nhập bộ chọn CSS hoặc văn bản, nhấn Enter hoặc ↑ và ↓ để chuyển kết quả.
-- Dùng − và + để thu phóng từ 50% đến 200%. Chạm số phần trăm để về 100%.
+- Kéo vạch xanh giữa hai cột để chỉnh độ rộng. Nhấp đúp vào vạch để chia đều.
+- Dùng hai ngón trên vùng HTML/CSS để thu phóng toàn khối từ 50% đến 300%. Vuốt ngang bằng một ngón bên ngoài vạch chia để đọc phần bị khuất. Thanh tìm kiếm và nút −, + vẫn ở vị trí cố định. Chạm số phần trăm để về 100%.
+- Khi bật chuột ảo, hai ngón dùng để cuộn. Tắt chuột ảo để dùng cử chỉ thu phóng.
 - Chạm một dòng CSS hoặc nhập một khai báo như `color: red` rồi chọn **Áp dụng**. Thay đổi chỉ áp dụng cho phần tử đang chọn trên trang hiện tại. **Hoàn tác** có hiệu lực trước khi chọn phần tử khác. Tải lại trang để bỏ các chỉnh sửa tạm thời.
 
 Trình duyệt lưu chế độ và tỷ lệ riêng cho từng nguồn trang web.

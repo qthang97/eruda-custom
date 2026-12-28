@@ -248,6 +248,8 @@
 }
 
 #elements {
+  .dev-scroll, .dev-surface, .dev-canvas {display:contents}
+  .dev-divider {display:none}
   .dev-toolbar, .dev-editor {
     display:none;
     background:var(--darker-background);
@@ -280,19 +282,68 @@
       button {flex-shrink:0;font-size:16px;}
       button:nth-last-child(2) {font-size:12px;min-width:44px}
     }
-    .elements,.detail {top:42px;height:calc(100% - 42px);width:50%}
+    .dev-scroll {
+      display:block;
+      position:absolute;
+      inset:42px 0 0;
+      overflow-x:auto;
+      overflow-y:hidden;
+      overscroll-behavior-x:contain;
+      touch-action:pan-x pan-y;
+    }
+    .dev-surface {
+      display:block;
+      position:relative;
+      width:var(--dev-width);
+      min-width:300px;
+      height:100%;
+    }
+    .dev-canvas {
+      display:block;
+      position:absolute;
+      inset:0;
+      zoom:var(--dev-zoom);
+      --left-pane:clamp(112px, var(--dev-split), calc(100% - 112px));
+    }
+    .dev-divider {
+      display:block;
+      position:absolute;
+      top:0;
+      bottom:0;
+      left:var(--left-pane);
+      transform:translateX(-50%);
+      width:16px;
+      z-index:12;
+      cursor:col-resize;
+      touch-action:none;
+      user-select:none;
+      background:linear-gradient(to right,transparent 45%,var(--border) 45% 55%, transparent 55%);
+      &::after {
+        content:'';
+        position:absolute;
+        top:50%;
+        left:50%;
+        transform:translate(-50%,-50%);
+        width:6px;
+        height:42px;
+        border-radius:4px;
+        background:var(--accent);
+      }
+      &:active, &:focus-visible {background:var(--highlight)}
+    }
+    .elements {width:var(--left-pane)}
     .elements .control {
       .icon-eye {display:none}
       .icon-copy {right:0}
       .icon-delete {right:34px}
     }
     .detail {
-      left:50%;right:auto;border-left:1px solid var(--border);
+      left:var(--left-pane);width:calc(100% - var(--left-pane));right:auto;border-left:1px solid var(--border);
       .control {padding-left:7px;
         .icon-left {display:none}
       }
       .element {display:flex;flex-direction:column;overflow:auto}
-      .section {flex:none;margin:0;zoom:var(--dev-zoom)}
+      .section {flex:none;margin:0}
       .styles {order:-2;}
       .computed-style {order:-1;}
       .style-wrapper {padding:5px}
@@ -308,6 +359,6 @@
         span:not(:empty) {width:100%;margin-top:4px}
       }
     }
-    .dom-viewer {zoom:var(--dev-zoom)}
+
   }
 }
