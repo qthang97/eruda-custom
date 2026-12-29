@@ -24,7 +24,9 @@ Chạm một mục để mở lại, nhấn giữ để xóa riêng hoặc chọ
 
 Trên Android, chạm **`>_`** để mở DevTools dưới trang. Kéo thanh ngang màu xanh để đổi chiều cao bảng. Chạm thanh này để trở về chiều cao tự động. Chạm **×** hoặc Quay lại để đóng. Ứng dụng lưu chiều cao bảng trên thiết bị. Nếu WebView chặn khung riêng, bảng sẽ mở bên trong trang.
 
-Tab **Elements** hiển thị hai cột trong cả chế độ thường và giả lập. Chọn phần tử trong cây HTML bên trái hoặc dùng biểu tượng chọn trên trang. Cột phải hiển thị các quy tắc CSS và giá trị trình duyệt tính được. Một số biểu định kiểu khác nguồn có thể bị trình duyệt giới hạn quyền đọc.
+Tab **Elements** hiển thị hai cột trong cả chế độ thường và giả lập. Chọn phần tử trong cây HTML bên trái hoặc dùng biểu tượng chọn trên trang. Cột phải hiển thị các quy tắc CSS trong **Styles**. Chỉ những phần tử có CSS nội tuyến mới có dòng `element.style`. Bạn có thể xem CSS ngay cả khi tắt Development View.
+
+Nếu trình duyệt chặn đọc một tệp CSS đã liên kết, Eruda thử đọc lại tệp HTTPS đó một lần theo chính sách CORS, không gửi cookie. Khi không lấy được mã gốc, **Giá trị đang áp dụng** cho biết kích thước, màu sắc, phông chữ và khoảng cách mà trình duyệt tính cho phần tử. Nếu đã có một số quy tắc, chạm tiêu đề này để mở rộng. Dùng bộ lọc trong **Computed Style** để tìm thuộc tính khác.
 
 - Kéo vạch xanh giữa hai cột để chỉnh độ rộng. Chạm đúp vào vạch để chia đều.
 - Dùng hai ngón trên vùng HTML/CSS để thu phóng cả hai cột từ 50% đến 300%. Vuốt ngang bằng một ngón bên ngoài vạch chia để đọc phần bị khuất. Các nút **− / +** trong Elements chỉ thay đổi tỷ lệ hai cột. Chạm số phần trăm để về 100%.

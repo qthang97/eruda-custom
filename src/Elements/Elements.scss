@@ -322,8 +322,24 @@
     .styles {order:-2;}
     .computed-style {order:-1;}
     .style-wrapper {padding:5px}
+    .applied {
+      margin-bottom: 5px;
+      summary {
+        cursor: pointer;
+        padding: 6px 3px;
+        color: var(--primary);
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .css-note {padding: 0 3px 6px; line-height: 1.35; color: var(--foreground)}
+    }
     .style-rules {font-family:monospace;overflow-wrap:anywhere;padding:5px;margin-bottom:5px}
-    .rule {padding:4px 0 4px 8px;cursor:pointer}
+    .styles .style-wrapper .style-rules .rule {
+      padding:3px 0 3px 6px;
+      cursor:pointer;
+      word-break:normal;
+      overflow-wrap:anywhere;
+    }
     .rule:hover {background:var(--highlight)}
     .computed-style h2 {height:auto;white-space:normal;}
     .computed-style .table-wrapper {overflow:auto}

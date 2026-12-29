@@ -128,6 +128,95 @@ describe('Eruda Full distribution', function () {
     }
   })
 
+  it('shows active nested rules, variables and priorities on the selected node', function () {
+    eruda.init()
+    const sheet = document.createElement('style')
+    const target = document.createElement('div')
+    target.className = 'mask-ticket'
+    sheet.textContent = `
+      @layer coupons {
+        @media screen and (min-width: 1px) {
+          @supports (display: grid) {
+            .mask-ticket { height: 72px !important; --coupon-gap: 8px; border-radius: 7px; padding: var(--coupon-gap); --literal: "<b>text</b>"; }
+          }
+        }
+        @media print { .mask-ticket { z-index: 9087 } }
+      }
+      @supports (display: eruda-unknown) { .mask-ticket { z-index: 1023 } }
+    `
+    document.head.appendChild(sheet)
+    document.body.appendChild(target)
+    const tool = eruda.get('elements')
+    try {
+      eruda.show()
+      eruda.show('elements')
+      tool.select(target)
+      const styles = document.getElementById('eruda').shadowRoot.querySelector('.eruda-styles')
+      expect(styles.textContent).toContain('.mask-ticket')
+      expect(styles.textContent).toContain('height: 72px !important')
+      expect(styles.textContent).toContain('--coupon-gap: 8px')
+      expect(styles.textContent).toContain('padding: var(--coupon-gap)')
+      expect(styles.textContent).toContain('border-radius: 7px')
+      expect(styles.textContent).toContain('<b>text</b>')
+      expect(styles.querySelector('b')).toBeNull()
+      expect(styles.textContent).not.toContain('9087')
+      expect(styles.textContent).not.toContain('1023')
+      expect(styles.textContent).not.toContain('element.style')
+      target.style.setProperty('color', 'red', 'important')
+      tool.select(document.body)
+      tool.select(target)
+      expect(styles.textContent).toContain('color: red !important')
+    } finally {
+      tool.select(document.body)
+      sheet.remove()
+      target.remove()
+    }
+  })
+
+  it('shows actual CSS for unreadable rules and refreshes only the current selection', async function () {
+    eruda.init()
+    const sheet = document.createElement('style')
+    sheet.textContent = '.ticket-locked { color: rgb(10, 70, 120); height: 48px; }'
+    document.head.appendChild(sheet)
+    const first = document.createElement('div')
+    const second = document.createElement('div')
+    first.className = 'ticket-locked'
+    second.className = 'next-ticket'
+    document.body.append(first, second)
+    const tool = eruda.get('elements')
+    const styles = document.getElementById('eruda').shadowRoot.querySelector('.eruda-styles')
+    let resolve
+    const result = new Promise(done => { resolve = done })
+    const remote = spyOn(window, 'fetch').and.returnValue(result)
+    Object.defineProperties(sheet.sheet, {
+      cssRules: { get() { throw new DOMException('Restricted', 'SecurityError') } },
+      href: { value: 'https://cdn.invalid/ticket.css' },
+    })
+    try {
+      eruda.show()
+      eruda.show('elements')
+      tool.select(first)
+      expect(styles.textContent).toContain('rgb(10, 70, 120)')
+      expect(styles.textContent).toContain('height: 48px')
+      expect(styles.textContent).not.toContain('element.style')
+      tool.select(second)
+      resolve(new Response('.ticket-locked { height: 48px } .next-ticket { padding-left: 7px }',
+        {headers: {'Content-Type': 'text/css'}}))
+      await Promise.all(Array.from(tool._detail._pendingSheets))
+      await new Promise(done => requestAnimationFrame(done))
+      expect(styles.textContent).toContain('.next-ticket')
+      expect(styles.textContent).toContain('padding-left: 7px')
+      expect(styles.textContent).not.toContain('.ticket-locked')
+      expect(remote.calls.count()).toBe(1)
+      expect(remote.calls.first().args[1].credentials).toBe('omit')
+    } finally {
+      sheet.remove()
+      tool.select(document.body)
+      first.remove()
+      second.remove()
+    }
+  })
+
   it('opens each bundled tool without loading plugins from a CDN', function (done) {
     eruda.init({ useShadowDom: false })
     // Exercise the geolocation UI without contacting map services or a device.

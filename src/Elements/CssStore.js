@@ -1,75 +1,139 @@
 import each from 'licia/each'
 import sortKeys from 'licia/sortKeys'
 
-function formatStyle(style) {
+export function formatStyle(style, computed = false) {
   const ret = {}
-
-  for (let i = 0, len = style.length; i < len; i++) {
-    const name = style[i]
-
-    if (style[name] === 'initial') continue
-
-    ret[name] = style[name]
+  if (computed) {
+    each(style, name => {
+      const value = style.getPropertyValue(name)
+      if (value !== 'initial') ret[name] = value
+    })
+    return sortStyleKeys(ret)
   }
 
-  return sortStyleKeys(ret)
+  // CSSOM indexes expand shorthands, sometimes into empty values for var().
+  // Take the serialized property names but let CSSOM read values and priorities.
+  const properties = /(?:^|;)\s*([-\w]+)\s*:/g
+  const text = style.cssText
+  let match
+  while ((match = properties.exec(text))) {
+    const name = match[1]
+    if (name.startsWith('--')) continue
+    const value = style.getPropertyValue(name)
+    if (value) ret[name] = value + (style.getPropertyPriority(name) ? ' !important' : '')
+  }
+  // Custom property names can contain escaped and non-ASCII characters.
+  each(style, name => {
+    if (name.startsWith('--')) {
+      ret[name] = style.getPropertyValue(name) + (style.getPropertyPriority(name) ? ' !important' : '')
+    }
+  })
+  return ret
 }
 
-const elProto = Element.prototype
+// A cross-origin <link> loaded without crossorigin can be opaque even when
+// the CDN permits CORS. Only parse an anonymous, CORS-readable CSS response.
+// Never attach the copy to the inspected page or change its original link.
+const copies = new WeakMap()
 
-let matchesSel = function () {
-  return false
+function publicCopy(sheet) {
+  if (copies.has(sheet)) return copies.get(sheet)
+  const entry = {}
+  copies.set(sheet, entry)
+  if (!/^https:\/\//i.test(sheet.href) || !window.fetch ||
+      !window.CSSStyleSheet || !CSSStyleSheet.prototype.replace) return entry
+
+  entry.pending = Promise.resolve().then(() => fetch(sheet.href, {
+    mode: 'cors',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    cache: 'force-cache',
+    redirect: 'error',
+    integrity: (sheet.ownerNode && sheet.ownerNode.integrity) || '',
+  })).then(response => {
+    if (!response.ok || !/^text\/css(?:;|$)/i.test(response.headers.get('content-type'))) return
+    return response.text().then(text => new CSSStyleSheet().replace(text))
+  }).then(copy => {
+    entry.copy = copy
+    entry.pending = null
+  }, () => {
+    entry.pending = null
+  })
+  return entry
 }
 
-if (elProto.webkitMatchesSelector) {
-  matchesSel = (el, selText) => el.webkitMatchesSelector(selText)
-} else if (elProto.mozMatchesSelector) {
-  matchesSel = (el, selText) => el.mozMatchesSelector(selText)
+function mediaApplies(media, win) {
+  return !media || !media.mediaText || win.matchMedia(media.mediaText).matches
 }
 
 export default class CssStore {
   constructor(el) {
     this._el = el
+    this._win = el.ownerDocument.defaultView || window
+    this.computed = this._win.getComputedStyle(el)
   }
   getComputedStyle() {
-    const computedStyle = window.getComputedStyle(this._el)
-
-    return formatStyle(computedStyle)
+    return formatStyle(this.computed, true)
   }
   getMatchedCSSRules() {
-    const ret = []
+    const rules = []
+    const pending = []
+    let restricted = false
+    const el = this._el
+    const win = this._win
+    const root = el.getRootNode ? el.getRootNode() : el.ownerDocument
+    const visited = new Set()
 
-    each(document.styleSheets, (styleSheet) => {
+    const readSheet = sheet => {
+      if (!sheet || visited.has(sheet) || sheet.disabled || !mediaApplies(sheet.media, win)) return
+      visited.add(sheet)
+      let list
       try {
-        // Started with version 64, Chrome does not allow cross origin script to access this property.
-        if (!styleSheet.cssRules) return
+        list = sheet.cssRules
       } catch {
-        return
+        const entry = publicCopy(sheet)
+        if (entry.pending) pending.push(entry.pending)
+        else if (!entry.copy) restricted = true
+        if (!entry.copy) return
+        list = entry.copy.cssRules
       }
+      visit(list)
+    }
 
-      each(styleSheet.cssRules, (cssRule) => {
-        let matchesEl = false
-
-        // Mobile safari will throw DOM Exception 12 error, need to try catch it.
-        try {
-          matchesEl = this._elMatchesSel(cssRule.selectorText)
-        } catch {
-          // No op
+    const visit = (list, parent = '') => {
+      each(list, rule => {
+        if (!mediaApplies(rule.media, win)) return
+        if (rule.type === CSSRule.IMPORT_RULE) {
+          if (!rule.supportsText || win.CSS.supports(rule.supportsText)) readSheet(rule.styleSheet)
+          return
         }
-
-        if (!matchesEl) return
-
-        ret.push({
-          selectorText: cssRule.selectorText,
-          style: formatStyle(cssRule.style),
-        })
+        if (rule.type === CSSRule.SUPPORTS_RULE && !win.CSS.supports(rule.conditionText)) return
+        if (rule.type === CSSRule.STYLE_RULE) {
+          let selector = rule.selectorText
+          if (parent) {
+            const scope = ':is(' + parent + ')'
+            selector = selector.includes('&') ? selector.replace(/&/g, () => scope) : scope + ' ' + selector
+          }
+          try {
+            const matches = el.matches || el.webkitMatchesSelector
+            if (rule.style.length && matches.call(el, selector)) {
+              rules.push({selectorText: selector, style: formatStyle(rule.style)})
+            }
+          } catch {
+            // A selector unsupported by matches() should not hide later rules.
+          }
+          if (rule.cssRules) visit(rule.cssRules, selector)
+        } else if (rule.type === CSSRule.MEDIA_RULE || rule.type === CSSRule.SUPPORTS_RULE ||
+                   (win.CSSLayerBlockRule && rule instanceof win.CSSLayerBlockRule)) {
+          visit(rule.cssRules, parent)
+        }
       })
-    })
+    }
 
-    return ret
-  }
-  _elMatchesSel(selText) {
-    return matchesSel(this._el, selText)
+    each(root.styleSheets || [], readSheet)
+    each(root.adoptedStyleSheets || [], readSheet)
+    // Present later declarations first. Computed values remain authoritative.
+    return {rules: rules.reverse(), pending, restricted}
   }
 }
 

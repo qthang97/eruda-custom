@@ -5,7 +5,7 @@ sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Set ANDROID_HOME to the Android SDK}}"
 tools="$sdk/build-tools/36.0.0"
 platform="$sdk/platforms/android-36/android.jar"
 # Reserve two digits for Android-only releases of the same Eruda version.
-revision=9
+revision=10
 version="$(node -p 'require("../package.json").version')-r$revision"
 base="$(node -p 'require("../package.json").version.split(".").reduce((n, part) => n*100+Number(part), 0)')"
 code=$((base * 100 + revision))
