@@ -36,11 +36,11 @@ jobs:
           for suite in ViewportFitTest SearchInputTest SavedPagesTest; do
             java -ea -cp "$RUNNER_TEMP/tests" io.github.qthang97.eruda.$suite
           done
-      - name: Set up Android SDK tools
-        uses: android-actions/setup-android@v3
       - name: Build, sign and verify the Android package
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/aapt2" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          fi
           npm run apk
       - uses: actions/upload-artifact@v4
         with:
