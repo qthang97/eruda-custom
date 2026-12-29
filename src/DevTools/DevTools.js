@@ -27,7 +27,7 @@ import {
 } from '../lib/util'
 
 export default class DevTools extends Emitter {
-  constructor($container, { defaults = {}, inline = false } = {}) {
+  constructor($container, { defaults = {}, inline = false, fontStyle } = {}) {
     super()
 
     this._defCfg = extend(
@@ -46,6 +46,7 @@ export default class DevTools extends Emitter {
     this._opacity = 1
     this._tools = {}
     this._inline = inline
+    this._fontStyle = fontStyle
 
     this._initTpl()
     this._initTab()
@@ -55,8 +56,59 @@ export default class DevTools extends Emitter {
     ready(() => this._checkSafeArea())
     this._bindEvent()
   }
+  // Android supplies a second WebView for this same-origin blank window.
+  // Move only the shadow host. Tool code keeps inspecting the original document.
+  enableDock() {
+    this._dockEnabled = true
+  }
+  isDocked() {
+    if (!this._dock || this._dock.closed) return false
+    try {
+      return this._host.isConnected && this._host.ownerDocument === this._dock.document
+    } catch {
+      return false
+    }
+  }
+  _attachDock() {
+    if (!this._dockEnabled || this._inline || this.isDocked()) return
+    if (this._dock) this.detachDock()
+    const host = this.$container.get(0).getRootNode().host
+    if (!host) return
+    try {
+      const dock = window.open('', '_blank')
+      if (!dock || dock === window) return
+      this._dock = dock
+      this._host = host
+      this._parent = host.parentNode
+      const doc = dock.document
+      const meta = doc.createElement('meta')
+      meta.name = 'viewport'
+      meta.content = 'width=device-width, initial-scale=1, user-scalable=no'
+      doc.head.appendChild(meta)
+      if (this._fontStyle) doc.head.appendChild(this._fontStyle.cloneNode(true))
+      doc.body.style.margin = '0'
+      doc.body.appendChild(host)
+      this.$container.addClass(c('docked'))
+      dock.addEventListener('resize', () => this._tab.updateSlider())
+    } catch {
+      // The embedder can deny the window or isolate it from the opener.
+      this.detachDock()
+    }
+  }
+  detachDock() {
+    if (!this._dock) return
+    const dock = this._dock
+    this._dock = null
+    this.$container.rmClass(c('docked'))
+    const parent = this._parent.isConnected ? this._parent : document.documentElement
+    parent.appendChild(this._host)
+    this._parent = this._host = null
+    if (!dock.closed) dock.close()
+    this._syncViewport()
+  }
   show() {
     this._isShow = true
+    this._attachDock()
 
     this._syncViewport()
     this._$el.show()
@@ -80,7 +132,14 @@ export default class DevTools extends Emitter {
     this.emit('hide')
 
     this._$el.css({ opacity: 0 })
-    setTimeout(() => this._$el.hide(), 300)
+    if (this._dock) {
+      this._$el.hide()
+      this.detachDock()
+    } else {
+      setTimeout(() => {
+        if (!this._isShow) this._$el.hide()
+      }, 300)
+    }
 
     return this
   }
@@ -243,6 +302,7 @@ export default class DevTools extends Emitter {
     this._notification.notify(content, options)
   }
   destroy() {
+    this.detachDock()
     evalCss.remove(this._style)
     this.removeAll()
     this._tab.destroy()
@@ -344,7 +404,7 @@ export default class DevTools extends Emitter {
     const viewport = window.visualViewport
     if (this._inline || !viewport) return
     const el = this.$container.get(0)
-    if (!document.querySelector('meta[data-eruda-viewport]')) {
+    if (this.isDocked() || !document.querySelector('meta[data-eruda-viewport]')) {
       if (this._trackingViewport) {
         Object.assign(el.style, {
           left: '', top: '', width: '', height: '', transform: '', transformOrigin: '',

@@ -403,7 +403,7 @@ export default class Detail {
 
     settings
       .text('Elements')
-      .switch(cfg, 'developmentView', 'Development View · HTML và CSS hai cột')
+      .switch(cfg, 'developmentView', 'Development View · Tìm phần tử và sửa CSS')
       .switch(cfg, 'overrideEventTarget', 'Catch Event Listeners')
 
     settings.separator()

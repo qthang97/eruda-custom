@@ -216,40 +216,7 @@
   }
 }
 
-@media screen and (min-width: 680px) {
-  #elements {
-    .elements {
-      width: 50%;
-      .control {
-        .icon-eye {
-          display: none;
-        }
-        .icon-copy {
-          right: 0;
-        }
-        .icon-delete {
-          right: 23px;
-        }
-      }
-    }
-    .detail {
-      width: 50%;
-      left: initial;
-      right: 0;
-      border-left: 1px solid var(--border);
-      .control {
-        padding-left: 10px;
-        .icon-left {
-          display: none;
-        }
-      }
-    }
-  }
-}
-
 #elements {
-  .dev-scroll, .dev-surface, .dev-canvas {display:contents}
-  .dev-divider {display:none}
   .dev-toolbar, .dev-editor {
     display:none;
     background:var(--darker-background);
@@ -276,89 +243,95 @@
     button:disabled {opacity:.55}
     span:not(:empty) {padding:0 3px}
   }
-  &.development {
-    .dev-toolbar {display:flex; height:42px; overflow-x:auto;white-space:nowrap;
-      input { min-width:76px; }
-      button {flex-shrink:0;font-size:16px;}
-      button:nth-last-child(2) {font-size:12px;min-width:44px}
+  &:not(.development) {
+    .dev-toolbar input, .dev-toolbar span,
+    .dev-toolbar button:nth-of-type(-n+2), .detail .dev-editor {display:none}
+    .dev-toolbar::before {
+      content: 'HTML / CSS';
+      margin: 0 auto 0 6px;
+      font-weight: 600;
     }
-    .dev-scroll {
-      display:block;
+  }
+  .dev-toolbar {display:flex; height:42px; overflow-x:auto;white-space:nowrap;
+    input { min-width:76px; }
+    button {flex-shrink:0;font-size:16px;}
+    button:nth-last-child(2) {font-size:12px;min-width:44px}
+  }
+  .dev-scroll {
+    display:block;
+    position:absolute;
+    inset:42px 0 0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    touch-action:pan-x pan-y;
+  }
+  .dev-surface {
+    display:block;
+    position:relative;
+    width:var(--dev-width);
+    min-width:300px;
+    height:100%;
+  }
+  .dev-canvas {
+    display:block;
+    position:absolute;
+    inset:0;
+    zoom:var(--dev-zoom);
+    --left-pane:clamp(112px, var(--dev-split), calc(100% - 112px));
+  }
+  .dev-divider {
+    display:block;
+    position:absolute;
+    top:0;
+    bottom:0;
+    left:var(--left-pane);
+    transform:translateX(-50%);
+    width:22px;
+    z-index:12;
+    cursor:col-resize;
+    touch-action:none;
+    user-select:none;
+    background:linear-gradient(to right,transparent 45%,var(--border) 45% 55%, transparent 55%);
+    &::after {
+      content:'';
       position:absolute;
-      inset:42px 0 0;
-      overflow-x:auto;
-      overflow-y:hidden;
-      overscroll-behavior-x:contain;
-      touch-action:pan-x pan-y;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:6px;
+      height:42px;
+      border-radius:4px;
+      background:var(--accent);
     }
-    .dev-surface {
-      display:block;
-      position:relative;
-      width:var(--dev-width);
-      min-width:300px;
-      height:100%;
+    &:active, &:focus-visible {background:var(--highlight)}
+  }
+  .elements {width:var(--left-pane)}
+  .elements .control {
+    .icon-eye {display:none}
+    .icon-copy {right:0}
+    .icon-delete {right:34px}
+  }
+  .detail {
+    left:var(--left-pane);width:calc(100% - var(--left-pane));right:auto;border-left:1px solid var(--border);
+    .control {padding-left:7px;
+      .icon-left {display:none}
     }
-    .dev-canvas {
-      display:block;
-      position:absolute;
-      inset:0;
-      zoom:var(--dev-zoom);
-      --left-pane:clamp(112px, var(--dev-split), calc(100% - 112px));
+    .element {display:flex;flex-direction:column;overflow:auto}
+    .section {flex:none;margin:0}
+    .styles {order:-2;}
+    .computed-style {order:-1;}
+    .style-wrapper {padding:5px}
+    .style-rules {font-family:monospace;overflow-wrap:anywhere;padding:5px;margin-bottom:5px}
+    .rule {padding:4px 0 4px 8px;cursor:pointer}
+    .rule:hover {background:var(--highlight)}
+    .computed-style h2 {height:auto;white-space:normal;}
+    .computed-style .table-wrapper {overflow:auto}
+    .dev-editor {display:flex;flex-wrap:wrap;order:-3;flex:none;
+      input {flex-basis:100%;font-family:monospace;margin-bottom:4px}
+      button {flex:1;font-size:12px;padding:0 2px;min-width:54px}
+      button[type=submit] {background:var(--accent);color:var(--select-foreground)}
+      span:not(:empty) {width:100%;margin-top:4px}
     }
-    .dev-divider {
-      display:block;
-      position:absolute;
-      top:0;
-      bottom:0;
-      left:var(--left-pane);
-      transform:translateX(-50%);
-      width:16px;
-      z-index:12;
-      cursor:col-resize;
-      touch-action:none;
-      user-select:none;
-      background:linear-gradient(to right,transparent 45%,var(--border) 45% 55%, transparent 55%);
-      &::after {
-        content:'';
-        position:absolute;
-        top:50%;
-        left:50%;
-        transform:translate(-50%,-50%);
-        width:6px;
-        height:42px;
-        border-radius:4px;
-        background:var(--accent);
-      }
-      &:active, &:focus-visible {background:var(--highlight)}
-    }
-    .elements {width:var(--left-pane)}
-    .elements .control {
-      .icon-eye {display:none}
-      .icon-copy {right:0}
-      .icon-delete {right:34px}
-    }
-    .detail {
-      left:var(--left-pane);width:calc(100% - var(--left-pane));right:auto;border-left:1px solid var(--border);
-      .control {padding-left:7px;
-        .icon-left {display:none}
-      }
-      .element {display:flex;flex-direction:column;overflow:auto}
-      .section {flex:none;margin:0}
-      .styles {order:-2;}
-      .computed-style {order:-1;}
-      .style-wrapper {padding:5px}
-      .style-rules {font-family:monospace;overflow-wrap:anywhere;padding:5px;margin-bottom:5px}
-      .rule {padding:4px 0 4px 8px;cursor:pointer}
-      .rule:hover {background:var(--highlight)}
-      .computed-style h2 {height:auto;white-space:normal;}
-      .computed-style .table-wrapper {overflow:auto}
-      .dev-editor {display:flex;flex-wrap:wrap;order:-3;flex:none;
-        input {flex-basis:100%;font-family:monospace;margin-bottom:4px}
-        button {flex:1;font-size:12px;padding:0 2px;min-width:54px}
-        button[type=submit] {background:var(--accent);color:var(--select-foreground)}
-        span:not(:empty) {width:100%;margin-top:4px}
-      }
-    }
-
   }
 }

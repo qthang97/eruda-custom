@@ -47,6 +47,41 @@ describe('Eruda Full distribution', function () {
     }
   })
 
+  it('separates the inspector surface and returns it on close or denial', function () {
+    eruda.init()
+    const frame = document.createElement('iframe')
+    frame.width = '360'
+    frame.height = '320'
+    document.body.appendChild(frame)
+    const popup = {
+      document: frame.contentDocument,
+      addEventListener: function () {},
+      close: jasmine.createSpy('close'),
+    }
+    spyOn(window, 'open').and.returnValues(popup, null)
+    const tools = eruda.get()
+    const host = document.getElementById('eruda')
+    const panel = host.shadowRoot.querySelector('.eruda-dev-tools')
+    try {
+      tools.enableDock()
+      eruda.show()
+      eruda.show('elements')
+      expect(tools.isDocked()).toBe(true)
+      expect(host.ownerDocument).toBe(frame.contentDocument)
+      expect(panel.offsetHeight).toBe(frame.contentWindow.innerHeight)
+      expect(eruda.get('elements')._curNode).toBe(document.body)
+      eruda.hide()
+      expect(popup.close).toHaveBeenCalled()
+      expect(host.ownerDocument).toBe(document)
+      eruda.show()
+      expect(tools.isDocked()).toBe(false)
+      expect(panel.offsetHeight).toBeGreaterThan(0)
+    } finally {
+      eruda.hide()
+      frame.remove()
+    }
+  })
+
   it('finds DOM nodes, zooms and reverts live CSS in Development View', function () {
     eruda.init()
     const tool = eruda.get('elements')
@@ -59,6 +94,7 @@ describe('Eruda Full distribution', function () {
     const zoom = tool.config.get('developmentZoom')
     try {
       tool.config.set('developmentView', true)
+      eruda.show()
       eruda.show('elements')
       const bar = root.querySelector('.eruda-dev-toolbar')
       const editor = root.querySelector('.eruda-dev-editor')
@@ -75,7 +111,15 @@ describe('Eruda Full distribution', function () {
       editor.querySelector('button[type=button]').click()
       expect(target.hasAttribute('style')).toBe(false)
       tool.config.set('developmentView', false)
-      expect(getComputedStyle(bar).display).toBe('none')
+      expect(getComputedStyle(bar.querySelector('input')).display).toBe('none')
+      expect(getComputedStyle(editor).display).toBe('none')
+      expect(getComputedStyle(bar).display).toBe('flex')
+      const divider = root.querySelector('.eruda-dev-divider')
+      expect(divider.offsetWidth).toBeGreaterThan(0)
+      expect(root.querySelector('.eruda-dev-canvas .eruda-detail').offsetWidth).toBeGreaterThan(0)
+      expect(root.querySelector('.eruda-dev-canvas .eruda-elements').offsetWidth).toBeGreaterThan(0)
+      bar.querySelectorAll('button')[3].click()
+      expect(tool.config.get('developmentZoom')).toBe(100)
     } finally {
       tool.config.set('developmentZoom', zoom)
       tool.config.set('developmentView', prev)

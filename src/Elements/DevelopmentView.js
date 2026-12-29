@@ -78,11 +78,32 @@ export default class DevelopmentView {
     this.root.style.setProperty('--dev-width', Math.max(100, this.zoom) + '%')
     this.percent.textContent = this.zoom + '%'
   }
+  // Each column scrolls vertically on its own. Convert the touch position
+  // into that column's unscaled CSS units before changing the canvas zoom.
+  anchorRows(y) {
+    const columns = [this.tree.parentElement, this.panel]
+    const offset = (column, point) => {
+      const rect = column.getBoundingClientRect()
+      if (!rect.height) return 0
+      const ratio = Math.min(1, Math.max(0, (point - rect.top) / rect.height))
+      return column.clientHeight * ratio
+    }
+    const rows = columns.map(column => column.scrollTop + offset(column, y))
+    return point => {
+      columns.forEach((column, i) => {
+        column.scrollTop = rows[i] - offset(column, point)
+      })
+    }
+  }
   resize(percent) {
     const middle = this.scroll.clientWidth / 2
-    const fraction = (this.scroll.scrollLeft + middle) / this.canvas.getBoundingClientRect().width
+    const fraction = (this.scroll.scrollLeft + middle) / Math.max(1, this.scroll.scrollWidth)
+    const rect = this.scroll.getBoundingClientRect()
+    const y = rect.top + rect.height / 2
+    const restoreRows = this.anchorRows(y)
     this.renderZoom(percent)
-    this.scroll.scrollLeft = fraction * this.canvas.getBoundingClientRect().width - middle
+    this.scroll.scrollLeft = fraction * this.scroll.scrollWidth - middle
+    restoreRows(y)
     this.config.set('developmentZoom', this.zoom)
   }
   setSplit(percent) {
@@ -125,7 +146,6 @@ export default class DevelopmentView {
 
     const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
     scroll.addEventListener('touchstart', e => {
-      if (!this.enabled) return
       const [a, b] = e.touches
       if (b) {
         e.preventDefault()
@@ -133,21 +153,23 @@ export default class DevelopmentView {
         const rect = this.canvas.getBoundingClientRect()
         pinch = {
           zoom: this.zoom,
+          restoreRows: this.anchorRows((a.clientY + b.clientY) / 2),
           distance: Math.max(1, distance(a,b)),
           fraction: ((a.clientX + b.clientX) / 2 - rect.left) / rect.width,
+          units: scroll.clientWidth / scroll.getBoundingClientRect().width,
         }
       } else if (e.target !== divider && !e.target.closest('input,textarea')) {
-        pan = { x: a.clientX, y: a.clientY, left: scroll.scrollLeft }
+        pan = { x: a.clientX, y: a.clientY, left: scroll.scrollLeft, units: scroll.clientWidth / scroll.getBoundingClientRect().width }
       }
     }, { passive: false })
     scroll.addEventListener('touchmove', e => {
-      if (!this.enabled) return
       const [a, b] = e.touches
       if (pinch && b) {
         if (e.cancelable) e.preventDefault()
         this.renderZoom(pinch.zoom * distance(a,b) / pinch.distance)
         const center = (a.clientX + b.clientX) / 2 - scroll.getBoundingClientRect().left
-        scroll.scrollLeft = pinch.fraction * this.canvas.getBoundingClientRect().width - center
+        scroll.scrollLeft = pinch.fraction * scroll.scrollWidth - center * pinch.units
+        pinch.restoreRows((a.clientY + b.clientY) / 2)
       } else if (pan && scroll.scrollWidth > scroll.clientWidth) {
         const dx = pan.x - a.clientX
         if (!pan.horizontal && Math.abs(dx) < Math.abs(pan.y - a.clientY)) {
@@ -155,7 +177,7 @@ export default class DevelopmentView {
           return
         }
         pan.horizontal = true
-        const next = pan.left + dx
+        const next = pan.left + dx * pan.units
         // At the outer edges let long DOM lines and CSS tables scroll normally.
         if ((pan.left === 0 && dx < 0) ||
             (pan.left >= scroll.scrollWidth - scroll.clientWidth - 1 && dx > 0)) return
@@ -211,7 +233,7 @@ export default class DevelopmentView {
     this.status.textContent=''
     this.history=[]
     this.undo.disabled=true
-    if(this.enabled) this.panel.scrollTop=0
+    this.panel.scrollTop=0
   }
   apply() {
     const node=this.node

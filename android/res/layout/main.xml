@@ -58,15 +58,34 @@
     </LinearLayout>
     <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent" android:layout_height="2dp" android:visibility="invisible" />
-    <FrameLayout android:id="@+id/viewport" android:background="#E5EAEC"
+    <LinearLayout android:id="@+id/workspace" android:orientation="vertical"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <FrameLayout android:id="@+id/page" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:layout_gravity="center">
-            <WebView android:id="@+id/web" android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-            <io.github.qthang97.eruda.MousePad android:id="@+id/pointer"
-                android:layout_width="match_parent" android:layout_height="match_parent"
-                android:visibility="gone" android:contentDescription="Bàn di chuột" />
+        <FrameLayout android:id="@+id/viewport" android:background="#E5EAEC"
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <FrameLayout android:id="@+id/page" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:layout_gravity="top|center_horizontal">
+                <WebView android:id="@+id/web" android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+                <io.github.qthang97.eruda.MousePad android:id="@+id/pointer"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:visibility="gone" android:contentDescription="Bàn di chuột" />
+            </FrameLayout>
         </FrameLayout>
-    </FrameLayout>
+        <LinearLayout android:id="@+id/dock" android:orientation="vertical"
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:visibility="gone" android:background="#F0F5F4">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="36dp">
+                <FrameLayout android:id="@+id/grip" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:focusable="true"
+                    android:contentDescription="Kéo để đổi chiều cao DevTools, chạm để đặt lại">
+                    <View android:layout_width="56dp" android:layout_height="5dp"
+                        android:layout_gravity="center" android:background="@drawable/grip"/>
+                </FrameLayout>
+                <Button style="@style/ToolbarText" android:id="@+id/close_tools"
+                    android:layout_gravity="end" android:layout_height="match_parent"
+                    android:text="×" android:textSize="22sp" android:paddingVertical="0dp"
+                    android:contentDescription="Đóng DevTools"/>
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

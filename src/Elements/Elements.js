@@ -4,7 +4,6 @@ import isEl from 'licia/isEl'
 import nextTick from 'licia/nextTick'
 import Emitter from 'licia/Emitter'
 import map from 'licia/map'
-import MediaQuery from 'licia/MediaQuery'
 import isEmpty from 'licia/isEmpty'
 import toNum from 'licia/toNum'
 import copy from 'licia/copy'
@@ -16,7 +15,6 @@ import evalCss from '../lib/evalCss'
 import Detail from './Detail'
 import DevelopmentView from './DevelopmentView'
 import chobitsu from '../lib/chobitsu'
-import emitter from '../lib/emitter'
 import { formatNodeName } from './util'
 
 export default class Elements extends Tool {
@@ -36,12 +34,12 @@ export default class Elements extends Tool {
     super.init($el)
 
     this._container = container
+    container.on('hide', this._onPanelHide)
 
     this._initTpl()
     this._htmlEl = document.documentElement
     this._detail = new Detail(this._$detail, container)
     this.config = this._detail.config
-    this._splitMediaQuery = new MediaQuery('screen and (min-width: 680px)')
     this._development = new DevelopmentView($el.get(0), this.config, node => this.select(node))
     this.config.on('change', this._onConfig)
     this._updateLayout()
@@ -61,13 +59,14 @@ export default class Elements extends Tool {
 
     if (!this._curNode) {
       this.select(document.body)
-    } else if (this._splitMode) {
+    } else {
       this._showDetail()
     }
   }
   hide() {
     super.hide()
     this._isShow = false
+    if (this._selectElement) this._toggleSelect()
 
     chobitsu.domain('Overlay').hideHighlight()
   }
@@ -80,15 +79,14 @@ export default class Elements extends Tool {
   destroy() {
     super.destroy()
 
-    emitter.off(emitter.SCALE, this._updateScale)
     evalCss.remove(this._style)
     this.config.off('change', this._onConfig)
+    this._container.off('hide', this._onPanelHide)
     this._detail.destroy()
     chobitsu
       .domain('Overlay')
       .off('inspectNodeRequested', this._inspectNodeRequested)
     chobitsu.domain('Overlay').disable()
-    this._splitMediaQuery.removeAllListeners()
   }
   _updateButtons() {
     const $control = this._$control
@@ -170,11 +168,11 @@ export default class Elements extends Tool {
     const parentQueue = this._curParentQueue
     let parent = parentQueue.shift()
 
-    while (!isElExist(parent)) {
+    while (parent && !isElExist(parent)) {
       parent = parentQueue.shift()
     }
 
-    this.set(parent)
+    this.select(parent || this._htmlEl)
   }
   _bindEvent() {
     const self = this
@@ -203,24 +201,13 @@ export default class Elements extends Tool {
     chobitsu
       .domain('Overlay')
       .on('inspectNodeRequested', this._inspectNodeRequested)
-
-    this._splitMediaQuery.on('match', this._updateLayout)
-    this._splitMediaQuery.on('unmatch', this._updateLayout)
-
-    emitter.on(emitter.SCALE, this._updateScale)
   }
   _onConfig = (key) => {
     if (key === 'developmentView') this._updateLayout()
   }
   _updateLayout = () => {
-    const enabled = this.config.get('developmentView')
-    this._development.toggle(enabled)
-    this._splitMode = enabled || this._splitMediaQuery.isMatch()
-    if (this._splitMode) this._showDetail()
-    else if (this._curNode) this._detail.hide()
-  }
-  _updateScale = (scale) => {
-    this._splitMediaQuery.setQuery(`screen and (min-width: ${680 * scale}px)`)
+    this._development.toggle(this.config.get('developmentView'))
+    this._showDetail()
   }
   _deleteNode = () => {
     const node = this._curNode
@@ -239,6 +226,11 @@ export default class Elements extends Tool {
     }
 
     this._container.notify('Copied', { icon: 'success' })
+  }
+  _onPanelHide = () => {
+    // In overlay mode the picker temporarily hides the inspector itself.
+    if (this._container.isDocked() && this._selectElement) this._toggleSelect()
+    if (!this._selectElement) chobitsu.domain('Overlay').hideHighlight()
   }
   _toggleSelect = () => {
     this._$el.find(c('.select')).toggleClass(c('active'))
@@ -259,7 +251,7 @@ export default class Elements extends Tool {
           marginColor: 'rgba(246, 178, 107, .66)',
         },
       })
-      this._container.hide()
+      if (!this._container.isDocked()) this._container.hide()
     } else {
       chobitsu.domain('Overlay').setInspectMode({
         mode: 'none',
@@ -292,9 +284,7 @@ export default class Elements extends Tool {
     }
     this._curParentQueue = parentQueue
 
-    if (this._splitMode) {
-      this._showDetail()
-    }
+    this._showDetail()
     this._updateButtons()
     this._updateHistory()
   }

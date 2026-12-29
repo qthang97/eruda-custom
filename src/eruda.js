@@ -153,6 +153,7 @@ export default {
     this._isInit = false
     this._container = null
     this._shadowRoot = null
+    this._fontStyle = null
   },
   scale(s) {
     if (isNum(s)) {
@@ -217,7 +218,7 @@ export default {
       if (shadowRoot) {
         // font-face doesn't work inside shadow dom.
         evalCss.container = document.head
-        evalCss(
+        this._fontStyle = evalCss(
           require('./style/icon.css') +
             require('luna-console/luna-console.css') +
             require('luna-object-viewer/luna-object-viewer.css') +
@@ -251,6 +252,7 @@ export default {
     this._devTools = new DevTools(this._$el, {
       defaults,
       inline,
+      fontStyle: this._fontStyle && this._fontStyle.el,
     })
   },
   _initStyle() {

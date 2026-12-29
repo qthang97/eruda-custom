@@ -22,22 +22,22 @@ Chạm một mục để mở lại, nhấn giữ để xóa riêng hoặc chọ
 
 ## Development View
 
-Mở **Settings → Elements**, bật **Development View** rồi quay lại tab **Elements**. Chọn phần tử trong cây HTML bên trái hoặc dùng biểu tượng chọn trên trang. Cột phải hiển thị các quy tắc CSS và giá trị trình duyệt tính được. Một số biểu định kiểu khác nguồn có thể bị trình duyệt giới hạn quyền đọc.
+Trên Android, chạm **`>_`** để mở DevTools dưới trang. Kéo thanh ngang màu xanh để đổi chiều cao bảng. Chạm thanh này để trở về chiều cao tự động. Chạm **×** hoặc Quay lại để đóng. Ứng dụng lưu chiều cao bảng trên thiết bị. Nếu WebView chặn khung riêng, bảng sẽ mở bên trong trang.
 
-- Kéo thanh xanh nằm ngang phía trên hàng tab để đổi chiều cao bảng công cụ. Kéo lên để mở rộng, kéo xuống để thu gọn. Chiều cao được lưu theo trang. Nhấp đúp thanh kéo để về 80%.
-- Nhập bộ chọn CSS hoặc văn bản, nhấn Enter hoặc ↑ và ↓ để chuyển kết quả.
-- Kéo vạch xanh giữa hai cột để chỉnh độ rộng. Nhấp đúp vào vạch để chia đều.
-- Dùng hai ngón trên vùng HTML/CSS để thu phóng toàn khối từ 50% đến 300%. Vuốt ngang bằng một ngón bên ngoài vạch chia để đọc phần bị khuất. Thanh tìm kiếm và nút −, + vẫn ở vị trí cố định. Chạm số phần trăm để về 100%.
-- Khi bật chuột ảo, hai ngón dùng để cuộn. Tắt chuột ảo để dùng cử chỉ thu phóng.
+Tab **Elements** hiển thị hai cột trong cả chế độ thường và giả lập. Chọn phần tử trong cây HTML bên trái hoặc dùng biểu tượng chọn trên trang. Cột phải hiển thị các quy tắc CSS và giá trị trình duyệt tính được. Một số biểu định kiểu khác nguồn có thể bị trình duyệt giới hạn quyền đọc.
+
+- Kéo vạch xanh giữa hai cột để chỉnh độ rộng. Chạm đúp vào vạch để chia đều.
+- Dùng hai ngón trên vùng HTML/CSS để thu phóng cả hai cột từ 50% đến 300%. Vuốt ngang bằng một ngón bên ngoài vạch chia để đọc phần bị khuất. Các nút **− / +** trong Elements chỉ thay đổi tỷ lệ hai cột. Chạm số phần trăm để về 100%.
+- Bật **Settings → Elements → Development View** để hiện ô tìm kiếm và trình sửa CSS. Nhập bộ chọn CSS hoặc văn bản, nhấn Enter hoặc ↑ và ↓ để chuyển kết quả.
 - Chạm một dòng CSS hoặc nhập một khai báo như `color: red` rồi chọn **Áp dụng**. Thay đổi chỉ áp dụng cho phần tử đang chọn trên trang hiện tại. **Hoàn tác** có hiệu lực trước khi chọn phần tử khác. Tải lại trang để bỏ các chỉnh sửa tạm thời.
 
-Trình duyệt lưu chế độ và tỷ lệ riêng cho từng nguồn trang web.
+Trình duyệt lưu chế độ chỉnh sửa, độ rộng hai cột và tỷ lệ thu phóng riêng cho từng nguồn trang web.
 
 ## Giả lập kích thước trang
 
 Chạm **Giả lập** trên thanh địa chỉ và chọn một trong 8 kích thước có sẵn, từ 320 × 568 đến 1920 × 1080. Chọn **Tùy chỉnh** để nhập từ 240 đến 2560 pixel CSS cho mỗi chiều. Dùng **Xoay** để đổi chiều rộng và chiều cao, hoặc **Tắt** để trang lấp đầy vùng hiển thị như ban đầu.
 
-Trang chủ hiển thị kích thước thực tế mà trang web đo được. Tỷ lệ phần trăm trên thanh điều khiển cho biết mức zoom hiện tại. Dùng hai ngón trên trang web hoặc nút **− / +** ở cạnh kích thước để thu phóng trang. Chạm vào kích thước để trang vừa khung trở lại. Khi chuột ảo đang bật, hãy dùng nút **− / +**. Ứng dụng thay đổi kích thước của WebView và giữ nguyên trang đang mở. Độ phân giải hệ thống, mật độ điểm ảnh và thông tin trình duyệt của thiết bị vẫn giữ nguyên.
+Trang chủ hiển thị kích thước thực tế mà trang web đo được. Tỷ lệ phần trăm trên thanh điều khiển cho biết mức zoom hiện tại. Dùng hai ngón trên trang web hoặc nút **− / +** ở cạnh kích thước để thu phóng trang theo các nấc đến 500%. DevTools ở khung dưới giữ nguyên tỷ lệ khi bạn phóng hoặc cuộn trang. Chạm vào kích thước để trang vừa khung trở lại. Khi chuột ảo đang bật, hãy dùng nút **− / +**. Ứng dụng thay đổi kích thước của WebView và giữ nguyên trang đang mở. Độ phân giải hệ thống, mật độ điểm ảnh và thông tin trình duyệt của thiết bị vẫn giữ nguyên.
 
 Từ bản r4, WebView luôn nằm gọn trong màn hình. Khi giả lập, ứng dụng đặt tạm thẻ viewport để trình duyệt tự thu nhỏ nội dung. Kích thước thực tế có thể chênh vài pixel do làm tròn hoặc do trang tự điều chỉnh.
 

@@ -32,6 +32,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private EditText address;
     private ResolutionController resolution;
+    private InspectorDock dock;
     private SearchBar searchBar;
     private GeolocationPermissions.Callback locationCallback;
     private String locationOrigin;
@@ -54,6 +55,7 @@ public final class MainActivity extends Activity {
         settings.setUseWideViewPort(false);
         settings.setLoadWithOverviewMode(false);
         settings.setDisplayZoomControls(false);
+        dock = new InspectorDock(this, web);
         web.setBackgroundColor(0xffffffff);
         resolution = new ResolutionController(this, web, state);
         MousePad mouse = findViewById(R.id.pointer);
@@ -75,6 +77,9 @@ public final class MainActivity extends Activity {
 
             @Override public void onPageFinished(WebView view, String url) {
                 resolution.syncDocument();
+                if (HOME.equals(url) && HOME.equals(view.getUrl())) {
+                    view.evaluateJavascript("if(window.eruda && eruda._isInit) eruda.get().enableDock()", null);
+                }
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -98,11 +103,19 @@ public final class MainActivity extends Activity {
             }
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                dock.reset();
+                // Ordinary links keep their original single-window behavior.
+                view.getSettings().setSupportMultipleWindows(HOME.equals(url));
                 finishLocation(false);
                 if (!address.hasFocus()) address.setText(HOME.equals(url) ? "" : url);
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onCreateWindow(WebView view, boolean dialog, boolean gesture,
+                    android.os.Message result) {
+                return view == web && dock.create(result, gesture && HOME.equals(view.getUrl()));
+            }
+
             @Override public void onProgressChanged(WebView view, int value) {
                 progress.setVisibility(value < 100 ? View.VISIBLE : View.INVISIBLE);
                 progress.setProgress(value);
@@ -182,10 +195,17 @@ public final class MainActivity extends Activity {
 
     private void openTools() {
         if (web.getUrl() == null || !web.getUrl().startsWith("https://")) return;
+        if (dock.isOpen()) {
+            dock.close();
+            return;
+        }
         web.requestFocus();
+        dock.request();
         // A normal script element respects the site's Content Security Policy.
         web.evaluateJavascript("(function(){"
-                + "function open(){if(window.eruda){eruda.init();eruda.show()}}"
+                + "function open(){if(window.eruda){eruda.init({autoScale:false});"
+                + "var t=eruda.get();if(t && t.enableDock){t.enableDock();eruda.get('entryBtn').hide()}"
+                + "eruda.show()}}"
                 + "if(window.eruda){open();return}"
                 + "if(document.getElementById('eruda-full-loader'))return;"
                 + "var s=document.createElement('script');s.id='eruda-full-loader';"
@@ -238,6 +258,10 @@ public final class MainActivity extends Activity {
             cancelSearch();
             return;
         }
+        if (dock.isOpen()) {
+            dock.close();
+            return;
+        }
         web.evaluateJavascript("!!(window.eruda && eruda._isInit && eruda.get()._isShow)", visible -> {
             if ("true".equals(visible)) web.evaluateJavascript("eruda.hide()", null);
             else if (web.canGoBack()) web.goBack();
@@ -255,6 +279,7 @@ public final class MainActivity extends Activity {
         searchBar.dismiss();
         resolution.dismiss();
         finishLocation(false);
+        dock.reset();
         web.destroy();
         super.onDestroy();
     }
